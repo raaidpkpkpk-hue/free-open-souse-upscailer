@@ -1,3 +1,11 @@
+<div align="center">
+
+[![Live](https://img.shields.io/badge/🖼️_Live-openupscaler.cc.cd-7c3aed?style=for-the-badge)](https://openupscaler.cc.cd/)
+[![Stars](https://img.shields.io/github/stars/raaidpkpkpk-hue/free-open-souse-upscailer?style=flat-square&color=ff5da2)](https://github.com/raaidpkpkpk-hue/free-open-souse-upscailer/stargazers)
+[![Coffee](https://img.shields.io/badge/☕_Support-Buy_me_a_coffee-ffdd00?style=flat-square)](https://mail.google.com/mail/?view=cm&fs=1&to=raaidpkpkpk@gmail.com&su=Support%20Open%20Upscaler%20-%20Buy%20me%20a%20coffee)
+
+</div>
+
 # VioletForge — Free Open-Source AI Image Upscaler
 
 A free, open-source image upscaler that works **right in your browser** — full control stays with you.
@@ -18,3 +26,6 @@ Open `index.html` in Chrome/Edge, or use the live GitHub Pages site.
 - Real-ESRGAN models — BSD-3-Clause (xinntao/Real-ESRGAN; ONNX builds via Hugging Face `othytenk/realesrgan-x4plus` and `skillsafe-ai/realesr-general-x4v3`).
 - ONNX Runtime Web (Microsoft, MIT).
 - Built by Rida — Jakobe Games: https://jakobegames.cc.cd/
+
+## ⭐ Support
+Star this repo if it helped you — and check out [Jakobe Games, 2,000 free games](https://jakobegames.cc.cd/) • [The AI Horizon](https://theaihorizon.cc.cd/) • [About GTA 6](https://aboutgta6.cc.cd/)
