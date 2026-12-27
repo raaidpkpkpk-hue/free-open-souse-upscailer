@@ -976,5 +976,39 @@ downloadBtn.addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 </script>
+
+<!-- Support buttons -->
+<style>
+.rida-support{position:fixed;top:14px;right:14px;z-index:9999;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rida-support a{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;font:700 13px/1 Inter,system-ui,Arial,sans-serif;color:#fff;text-decoration:none;background:linear-gradient(100deg,#7c3aed,#ff5da2);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+.rida-support a:hover{filter:brightness(1.12)}
+@media(max-width:640px){.rida-support{top:14px;right:8px;gap:6px}.rida-support a{padding:8px 10px;font-size:12px}}
+</style>
+<div class="rida-support" aria-label="Support">
+<a href="https://mail.google.com/mail/?view=cm&fs=1&to=raaidpkpkpk%40gmail.com&su=Support%20Open%20Upscaler%20-%20Buy%20me%20a%20coffee&body=Hi%20Raaid%2C%0A%0AI%27d%20love%20to%20support%20Open%20Upscaler." target="_blank" rel="noopener" title="Support Open Upscaler — buy me a coffee">☕ Buy me a coffee</a>
+<a href="https://github.com/raaidpkpkpk-hue" target="_blank" rel="noopener" title="Support on GitHub">🐙 GitHub</a>
+</div>
+
+<!-- My Sites menu -->
+<style>
+.rida-sites{position:fixed;top:14px;left:14px;z-index:9999;font-family:Inter,system-ui,Arial,sans-serif}
+.rida-sites>button{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;font:700 13px/1 Inter,system-ui,Arial,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(100deg,#7c3aed,#ff5da2);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35);width:auto}
+.rida-sites .rida-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:230px;padding:8px;border-radius:16px;background:rgba(18,12,34,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 44px rgba(0,0,0,.5);backdrop-filter:blur(12px)}
+.rida-sites.open .rida-menu{display:block}
+.rida-sites .rida-menu a{display:block;padding:10px 12px;border-radius:11px;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.rida-sites .rida-menu a:hover{background:rgba(255,255,255,.12)}
+.rida-sites .rida-menu small{display:block;color:#cbb8ff;font-weight:500;margin-top:2px}
+@media(max-width:640px){.rida-sites{top:14px;left:8px}.rida-sites>button{padding:8px 10px;font-size:12px}.rida-sites .rida-menu{min-width:205px}}
+</style>
+<div class="rida-sites">
+<button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement;p.classList.toggle('open');this.setAttribute('aria-expanded',p.classList.contains('open'))">🌐 My Sites ▾</button>
+<div class="rida-menu">
+<a href="https://jakobegames.cc.cd/">🎮 Jakobe Games<small>jakobegames.cc.cd • 2000 free games</small></a>
+<a href="https://theaihorizon.cc.cd/">🤖 The AI Horizon<small>theaihorizon.cc.cd • Everything about AI</small></a>
+<a href="https://aboutgta6.cc.cd/">🌴 About GTA 6<small>aboutgta6.cc.cd • Vice Dossier</small></a>
+<a href="https://openupscaler.cc.cd/">🖼️ Open Upscaler<small>openupscaler.cc.cd • Free AI image upscaler</small></a>
+</div>
+</div>
+<script>document.addEventListener('click',function(e){var s=document.querySelector('.rida-sites');if(s&&!s.contains(e.target))s.classList.remove('open')});</script>
 </body>
 </html>
