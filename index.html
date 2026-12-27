@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VioletForge 4K Image Upscaler</title>
+<style>
+:root {
+  --violet:#7c3cff;
+  --pink:#ff3caa;
+  --bg:#0d0a18;
+  --panel:#171126;
+  --text:#f7f2ff;
+  --muted:#aaa0bd;
+  --border:#30244b;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:Inter,system-ui,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 15% 5%,#6a23cc55,transparent 32rem),
+    radial-gradient(circle at 90% 15%,#ff258855,transparent 30rem),
+    linear-gradient(135deg,#0d0a18,#160d27 52%,#210d29);
+}
+
+header {
+  padding:28px 20px 10px;
+  text-align:center;
+}
+
+h1 {
+  margin:0;
+  font-size:clamp(28px,5vw,54px);
+  letter-spacing:-2px;
+  background:linear-gradient(90deg,#ae7cff,#ff4bb6);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.subtitle {
+  color:var(--muted);
+  margin:8px auto 0;
+  max-width:750px;
+}
+
+.app {
+  width:min(1100px,94vw);
+  margin:22px auto 50px;
+}
+
+.panel {
+  background:#171126dd;
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:20px;
+  box-shadow:0 20px 80px #0007;
+  backdrop-filter:blur(16px);
+}
+
+.drop {
+  min-height:210px;
+  border:2px dashed #9b65ff99;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  cursor:pointer;
+  transition:.2s;
+  padding:25px;
+  background:linear-gradient(135deg,#772cff12,#ff3caa12);
+}
+
+.drop:hover,
+.drop.drag {
+  border-color:#ff68c2;
+  background:linear-gradient(135deg,#772cff25,#ff3caa25);
+  transform:translateY(-1px);
+}
+
+.drop strong {
+  display:block;
+  font-size:20px;
+}
+
+.drop span {
+  display:block;
+  color:var(--muted);
+  margin-top:8px;
+}
+
+#fileInput { display:none; }
+
+.controls {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:14px;
+  margin-top:18px;
+}
+
+.control {
+  background:#0f0b1b;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:13px;
+}
+
+label {
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:7px;
+}
+
+select,
+input[type="number"],
+input[type="range"],
+button {
+  width:100%;
+}
+
+select,
+input[type="number"] {
+  background:#211735;
+  border:1px solid #49366d;
+  color:white;
+  border-radius:9px;
+  padding:10px;
+  font-size:14px;
+}
+
+input[type="range"] {
+  accent-color:#d94dff;
+}
+
+button {
+  border:0;
+  border-radius:11px;
+  padding:12px 15px;
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+  background:linear-gradient(100deg,var(--violet),var(--pink));
+  box-shadow:0 8px 20px #b33cff33;
+}
+
+button.secondary {
+  background:#29203d;
+  border:1px solid #4b3970;
+}
+
+button:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.actions {
+  display:flex;
+  gap:12px;
+  margin-top:16px;
+  flex-wrap:wrap;
+}
+
+.actions button {
+  width:auto;
+  min-width:180px;
+}
+
+.info {
+  margin-top:15px;
+  color:var(--muted);
+  font-size:13px;
+  text-align:center;
+}
+
+.status {
+  min-height:24px;
+  margin:16px 0 0;
+  color:#e7d8ff;
+  text-align:center;
+}
+
+.preview {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:16px;
+  margin-top:20px;
+}
+
+.previewBox {
+  background:#0b0812;
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:12px;
+  overflow:hidden;
+}
+
+.previewBox h3 {
+  margin:0 0 10px;
+  color:#e5d7ff;
+  font-size:14px;
+}
+
+canvas {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:520px;
+  object-fit:contain;
+  background:
+    linear-gradient(45deg,#21182e 25%,transparent 25%),
+    linear-gradient(-45deg,#21182e 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#21182e 75%),
+    linear-gradient(-45deg,transparent 75%,#21182e 75%);
+  background-size:20px 20px;
+  background-position:0 0,0 10px,10px -10px,-10px 0;
+  border-radius:9px;
+}
+
+small { color:#9688aa; }
+button.active{outline:2px solid #ffd166;outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chips button{width:auto;padding:9px 13px;border-radius:999px;background:#29203d;border:1px solid #4b3970;box-shadow:none}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stat{background:#0f0b1b;border:1px solid var(--border);border-radius:999px;padding:7px 12px;font-size:13px;color:#e7d8ff}
+.compareWrap{margin-top:20px;background:#0b0812;border:1px solid var(--border);border-radius:15px;padding:12px}
+.compareWrap h3{margin:0 0 10px;color:#e5d7ff;font-size:14px}
+.compare{position:relative;overflow:hidden;border-radius:9px}
+.compare canvas{max-height:560px}
+#originalCanvas{position:absolute;inset:0;height:100%;clip-path:inset(0 50% 0 0)}
+.tag{position:absolute;top:10px;background:#000a;padding:4px 10px;border-radius:999px;font-size:12px;pointer-events:none;z-index:2}
+.tag.l{left:10px}.tag.r{right:10px}
+#compareRange{margin-top:10px}
+.progressWrap{display:none;margin-top:14px;background:#0f0b1b;border:1px solid var(--border);border-radius:14px;padding:13px}
+.progressWrap.on{display:block}
+.progressBar{height:14px;border-radius:999px;background:#29203d;overflow:hidden}
+.progressFill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--pink),#ffd166);transition:width .25s}
+.progressText{margin-top:8px;font-size:13px;color:#e7d8ff;text-align:center}
+.compareScroll{overflow:auto;max-height:620px;border-radius:9px}
+.compareInner{width:100%}
+.compareInner.zoomed canvas{image-rendering:pixelated}
+.zoomRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.zoomRow button{width:auto;padding:7px 12px;border-radius:999px;background:#29203d;border:1px solid #4b3970;box-shadow:none;font-size:13px}
+.modeNote{margin-top:10px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>VioletForge 4K</h1>
+  <div class="subtitle">
+    🤖 Real AI super-resolution in your browser — Real-ESRGAN neural model rebuilds pixel-level detail (144p → 4K), 100% local. Your photo never uploads; only the AI model downloads once.
+  </div>
+</header>
+
+<main class="app">
+  <section class="panel">
+
+    <div id="drop" class="drop">
+      <div>
+        <strong>Drop an image here</strong>
+        <span>or click to choose a file</span>
+        <small>PNG · JPG · JPEG · WebP · GIF · BMP · AVIF where supported by your browser</small>
+      </div>
+    </div>
+
+    <input id="fileInput" type="file"
+      accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif">
+
+    <div class="chips" id="modeChips">
+      <button data-mode="ultra" class="active">🤖 AI Ultra — Real-ESRGAN x4plus (34 MB, best detail)</button>
+      <button data-mode="fast">🤖 AI Fast — Real-ESRGAN general x4v3 (4.9 MB)</button>
+      <button data-mode="filter">⚡ GPU Filter only (no AI)</button>
+    </div>
+    <div class="modeNote" id="modelNote">AI Ultra model downloads once (34 MB), then caches in your browser. First AI run needs internet; your photo stays on this device.</div>
+    <div class="chips" id="scaleChips">
+      <button data-scale="2">2×</button><button data-scale="4" class="active">4× ⭐</button><button data-scale="8">8× (2 AI passes)</button><button data-scale="16">16× (2 AI passes)</button><button data-scale="4k">🎯 To 4K (3840px)</button>
+    </div>
+    <div class="chips" id="presetChips">
+      <button data-preset="photo">📷 Photo</button><button data-preset="anime">🌸 Anime</button><button data-preset="text">🔤 Text / Screenshot</button><button data-preset="portrait">🧑 Portrait Detail</button><button data-preset="night">🌙 Night Denoise</button><button id="surprise">🎲 Surprise Me</button><button id="sample">🧪 Try Sample Image</button>
+    </div>
+
+    <div class="controls">
+      <div class="control"><label>Sharpen <b id="vSharpen">55</b></label><input id="sharpen" type="range" min="0" max="100" value="55"></div>
+      <div class="control"><label>Detail boost <b id="vDetail">45</b></label><input id="detail" type="range" min="0" max="100" value="45"></div>
+      <div class="control"><label>Denoise <b id="vDenoise">25</b></label><input id="denoise" type="range" min="0" max="100" value="25"></div>
+      <div class="control"><label>Contrast <b id="vContrast">12</b></label><input id="contrast" type="range" min="-50" max="80" value="12"></div>
+      <div class="control"><label>Colour pop <b id="vSat">14</b></label><input id="sat" type="range" min="-50" max="100" value="14"></div>
+
+      <div class="control">
+        <label for="format">Output format</label>
+        <select id="format">
+          <option value="image/png">PNG — lossless</option>
+          <option value="image/webp">WebP — smaller file</option>
+          <option value="image/jpeg">JPEG — compatible</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <label for="quality">Quality: <b id="qualityValue">95</b></label>
+        <input id="quality" type="range" min="60" max="100" value="95">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="process" disabled>✨ Upscale Now</button>
+      <button id="download" class="secondary" disabled>⬇ Download Bigger Image</button>
+      <button id="copyBtn" class="secondary" disabled>📋 Copy Result</button>
+      <button id="reset" class="secondary">Reset</button>
+    </div>
+    <div class="stats" id="stats"><span class="stat">Input: —</span><span class="stat">Output: —</span><span class="stat">Engine: AI ready to load</span></div>
+    <div class="progressWrap" id="progressWrap"><div class="progressBar"><div class="progressFill" id="progressFill"></div></div><div class="progressText" id="progressText">…</div></div>
+    <div id="status" class="status">No image selected. Tip: try the 144p sample, pick 🎯 To 4K, then ✨ Upscale Now.</div>
+
+    <div class="compareWrap"><h3>Before / After — drag slider, zoom in to compare real pixels</h3>
+      <div class="zoomRow" id="zoomRow"><button data-zoom="1" class="active">Fit</button><button data-zoom="2">200% pixels</button><button data-zoom="4">400% pixels</button><button data-zoom="8">800% pixels</button></div>
+      <div class="compareScroll"><div class="compareInner" id="compareInner">
+      <div class="compare"><canvas id="outputCanvas" width="640" height="360"></canvas><canvas id="originalCanvas" width="640" height="360"></canvas><span class="tag l">ORIGINAL</span><span class="tag r">AI UPSCALED</span></div>
+      </div></div>
+      <input id="compareRange" type="range" min="0" max="100" value="50">
+    </div>
+
+    <div class="info">
+      How it works: a real Real-ESRGAN neural network (BSD-3-Clause, by Xintao Wang) runs on your GPU via WebGPU (WASM CPU fallback) with tiled inference. 144p (256×144) → 4K (3840×2160) is ~15×, so the AI runs <b>two 4× passes</b> (256→1024→4096, then fitted to 3840). The AI <b>rebuilds plausible detail</b> pixel by pixel — it cannot recover detail that was never recorded, and faces/text at 144p will be its best guess. Ultra (34 MB model) is slower and sharper — best in Chrome/Edge with WebGPU; on CPU-only browsers use Fast (4.9 MB), which is much quicker. First AI run also downloads the ~22 MB ONNX runtime engine, then everything caches. If the model can't load, VioletForge falls back to the GPU filter so you still get a bigger file. Max 8192px per side / 64 megapixels.
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const drop = $("drop");
+const fileInput = $("fileInput");
+const processBtn = $("process");
+const downloadBtn = $("download");
+const resetBtn = $("reset");
+const status = $("status");
+const originalCanvas = $("originalCanvas");
+const outputCanvas = $("outputCanvas");
+const quality = $("quality");
+const qualityValue = $("qualityValue");
+
+let sourceImage = null;
+let sourceName = "upscaled-image";
+let resultBlob = null;
+let resultCanvas = null;
+let scale = 4;
+let gpuMode = "AI Ultra · Real-ESRGAN x4plus";
+const MAX_SIDE = 8192, MAX_PIXELS = 64000000;
+const PRESETS = {
+  photo:{sharpen:55,detail:45,denoise:25,contrast:12,sat:14},
+  anime:{sharpen:75,detail:35,denoise:55,contrast:18,sat:35},
+  text:{sharpen:90,detail:70,denoise:10,contrast:35,sat:0},
+  portrait:{sharpen:45,detail:65,denoise:40,contrast:8,sat:10},
+  night:{sharpen:40,detail:30,denoise:80,contrast:20,sat:18}
+};
+
+drop.addEventListener("click", () => fileInput.click());
+
+drop.addEventListener("dragover", e => {
+  e.preventDefault();
+  drop.classList.add("drag");
+});
+
+drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+
+drop.addEventListener("drop", e => {
+  e.preventDefault();
+  drop.classList.remove("drag");
+  if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+});
+
+fileInput.addEventListener("change", () => {
+  if (fileInput.files.length) loadFile(fileInput.files[0]);
+});
+
+quality.addEventListener("input", () => {
+  qualityValue.textContent = quality.value;
+});
+
+resetBtn.addEventListener("click", () => {
+  sourceImage = null;
+  resultBlob = null;
+  fileInput.value = "";
+  processBtn.disabled = true;
+  downloadBtn.disabled = true;
+  status.textContent = "No image selected.";
+  clearCanvas(originalCanvas);
+  clearCanvas(outputCanvas);
+});
+
+function clearCanvas(canvas) {
+  canvas.width = 1;
+  canvas.height = 1;
+  canvas.getContext("2d").clearRect(0, 0, 1, 1);
+}
+
+async function loadFile(file) {
+  if (!file.type.startsWith("image/")) {
+    status.textContent = "Please choose an image file.";
+    return;
+  }
+
+  try {
+    status.textContent = "Loading image…";
+
+    const bitmap = await createImageBitmap(file);
+    sourceImage = bitmap;
+    sourceName = file.name.replace(/\.[^/.]+$/, "") || "upscaled-image";
+
+    originalCanvas.width = bitmap.width;
+    originalCanvas.height = bitmap.height;
+
+    const ctx = originalCanvas.getContext("2d", { alpha:true });
+    ctx.clearRect(0, 0, bitmap.width, bitmap.height);
+    ctx.drawImage(bitmap, 0, 0);
+
+    outputCanvas.width = bitmap.width;
+    outputCanvas.height = bitmap.height;
+    outputCanvas.getContext("2d").drawImage(bitmap, 0, 0);
+    processBtn.disabled = false;
+    downloadBtn.disabled = true;
+    $("copyBtn").disabled = true;
+    const t = targetSize(bitmap.width, bitmap.height, scale);
+    setStats(`${bitmap.width} × ${bitmap.height}`, `${t.width} × ${t.height} (${t.effective}×${t.capped ? " capped" : ""})`);
+    status.textContent =
+      `Loaded ${bitmap.width} × ${bitmap.height}. Press ✨ Upscale Now → ${t.width} × ${t.height}`;
+  } catch (error) {
+    status.textContent =
+      "This browser cannot decode that image format. Try PNG, JPG, WebP, or AVIF.";
+    console.error(error);
+  }
+}
+
+/* CORE: true scale first. Old bug: default "4K maximum" used min(3840/w,2160/h),
+   so a big phone photo got factor <=1 = same/smaller output. Now 2x/4x/8x really
+   multiplies pixels, capped only at 8192px / 64MP for browser memory. */
+function targetSize(w, h, s) {
+  let tw = Math.round(w * s), th = Math.round(h * s);
+  const f = Math.min(1, MAX_SIDE / tw, MAX_SIDE / th, Math.sqrt(MAX_PIXELS / (tw * th)));
+  tw = Math.max(1, Math.floor(tw * f)); th = Math.max(1, Math.floor(th * f));
+  return { width: tw, height: th, effective: +(tw / w).toFixed(2), capped: f < 1 };
+}
+
+function createCanvas(w, h) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+function drawHighQuality(ctx, image, sx, sy, sw, sh, dx, dy, dw, dh) {
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+/*
+  Multi-pass scaling avoids one enormous interpolation jump.
+  This is not a neural network, but it produces a noticeably cleaner
+  result than a single low-quality canvas resize.
+*/
+function multiPassResize(inputCanvas, targetW, targetH) {
+  let current = inputCanvas;
+  let cw = current.width;
+  let ch = current.height;
+
+  while (cw * 2 < targetW || ch * 2 < targetH) {
+    const nw = Math.min(targetW, Math.round(cw * 1.65));
+    const nh = Math.min(targetH, Math.round(ch * 1.65));
+    const next = createCanvas(nw, nh);
+    drawHighQuality(next.getContext("2d"), current, 0, 0, cw, ch, 0, 0, nw, nh);
+    current = next;
+    cw = nw;
+    ch = nh;
+  }
+
+  if (cw !== targetW || ch !== targetH) {
+    const next = createCanvas(targetW, targetH);
+    drawHighQuality(
+      next.getContext("2d"),
+      current, 0, 0, cw, ch,
+      0, 0, targetW, targetH
+    );
+    current = next;
+  }
+
+  return current;
+}
+
+function sharpen(canvas, amount) {
+  const ctx = canvas.getContext("2d", { willReadFrequently:true });
+  const w = canvas.width;
+  const h = canvas.height;
+  const image = ctx.getImageData(0, 0, w, h);
+  const src = image.data;
+  const dst = new Uint8ClampedArray(src.length);
+
+  const center = 1 + amount * 4;
+  const side = -amount;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+
+      for (let channel = 0; channel < 3; channel++) {
+        const c = src[i + channel] * center;
+
+        const left  = x > 0     ? src[i - 4 + channel] : src[i + channel];
+        const right = x < w - 1 ? src[i + 4 + channel] : src[i + channel];
+        const up    = y > 0     ? src[i - w * 4 + channel] : src[i + channel];
+        const down  = y < h - 1 ? src[i + w * 4 + channel] : src[i + channel];
+
+        dst[i + channel] = Math.max(
+          0,
+          Math.min(255, c + side * (left + right + up + down))
+        );
+      }
+
+      dst[i + 3] = src[i + 3];
+    }
+  }
+
+  image.data.set(dst);
+  ctx.putImageData(image, 0, 0);
+}
+
+function opts(){return{sharpen:+$("sharpen").value,detail:+$("detail").value,denoise:+$("denoise").value,contrast:+$("contrast").value,sat:+$("sat").value}}
+function setStats(inp,out,extra){
+  $("stats").innerHTML = `<span class="stat">Input: ${inp||"—"}</span><span class="stat">Output: ${out||"—"}</span><span class="stat">Engine: ${gpuMode}</span>` + (extra?`<span class="stat">${extra}</span>`:"");
+}
+function applyPreset(name){
+  const p=PRESETS[name]; if(!p) return;
+  for(const k of ["sharpen","detail","denoise","contrast","sat"]){ $(k).value=p[k]; $("v"+k[0].toUpperCase()+k.slice(1)).textContent=p[k]; }
+  document.querySelectorAll("#presetChips button[data-preset]").forEach(b=>b.classList.toggle("active",b.dataset.preset===name));
+  status.textContent = "Preset: "+name+" — press ✨ Upscale Now";
+}
+/* WebGL GPU pass: denoise (blur mix) + unsharp detail/sharpen + contrast + colour pop */
+function gpuEnhance(canvas,o){
+  const glCanvas=createCanvas(canvas.width,canvas.height);
+  const gl=glCanvas.getContext("webgl",{preserveDrawingBuffer:true})||glCanvas.getContext("experimental-webgl",{preserveDrawingBuffer:true});
+  if(!gl) return null;
+  const vs="attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1)}";
+  const fs="precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float sh,de,dn,ct,sa;"
+    +"vec3 s(vec2 o){return texture2D(t,v+o*px).rgb}"
+    +"void main(){vec3 c=s(vec2(0));vec3 blur=(s(vec2(-1,-1))+s(vec2(0,-1))+s(vec2(1,-1))+s(vec2(-1,0))+c+s(vec2(1,0))+s(vec2(-1,1))+s(vec2(0,1))+s(vec2(1,1)))/9.0;"
+    +"vec3 col=mix(c,blur,dn*0.65);col+=(c-blur)*(sh*1.6+de*1.1);"
+    +"col=(col-0.5)*(1.0+ct)+0.5;float g=dot(col,vec3(.299,.587,.114));col=mix(vec3(g),col,1.0+sa);"
+    +"gl_FragColor=vec4(clamp(col,0.,1.),texture2D(t,v).a);}";
+  function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh}
+  try{
+    const prog=gl.createProgram();
+    gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return null;
+    gl.useProgram(prog);gl.viewport(0,0,canvas.width,canvas.height);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(prog,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+    const U=n=>gl.getUniformLocation(prog,n);
+    gl.uniform2f(U("px"),1/canvas.width,1/canvas.height);
+    gl.uniform1f(U("sh"),o.sharpen/100);gl.uniform1f(U("de"),o.detail/100);gl.uniform1f(U("dn"),o.denoise/100);
+    gl.uniform1f(U("ct"),o.contrast/100);gl.uniform1f(U("sa"),o.sat/100);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.finish();
+    gpuMode="WebGL GPU ⚡";return glCanvas;
+  }catch(e){console.warn(e);return null}
+}
+function cpuEnhance(canvas,o){
+  const ctx=canvas.getContext("2d",{willReadFrequently:true});
+  ctx.filter=`contrast(${100+o.contrast}%) saturate(${100+o.sat}%)`;
+  const copy=createCanvas(canvas.width,canvas.height);copy.getContext("2d").drawImage(canvas,0,0);
+  ctx.drawImage(copy,0,0);ctx.filter="none";
+  sharpen(canvas,(o.sharpen+o.detail)/100*0.18);
+  gpuMode="Canvas CPU (WebGL unavailable)";return canvas;
+}
+let aiMode="ultra";
+document.querySelectorAll("#modeChips button").forEach(b=>b.onclick=()=>{
+  aiMode=b.dataset.mode;
+  document.querySelectorAll("#modeChips button").forEach(x=>x.classList.toggle("active",x===b));
+  $("modelNote").textContent = aiMode==="filter"
+    ? "GPU filter only — bigger + sharper, but no AI detail rebuilding."
+    : AI_MODELS[aiMode].label+" · "+AI_MODELS[aiMode].sizeMB+" MB one-time download, then cached. Photo never uploads.";
+  gpuMode = aiMode==="filter" ? "GPU Filter" : AI_MODELS[aiMode].label;
+  if(sourceImage){const t=targetSize(sourceImage.width,sourceImage.height,scale);
+    setStats(`${sourceImage.width} × ${sourceImage.height}`,`${t.width} × ${t.height} (${t.effective}×)`);}
+});
+document.querySelectorAll("#scaleChips button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.scale==="4k"){
+    scale = sourceImage ? Math.min(16, Math.max(1, 3840/Math.max(sourceImage.width,sourceImage.height))) : 15;
+  } else scale=+b.dataset.scale;
+  document.querySelectorAll("#scaleChips button").forEach(x=>x.classList.toggle("active",x===b));
+  if(sourceImage){const t=targetSize(sourceImage.width,sourceImage.height,scale);
+    setStats(`${sourceImage.width} × ${sourceImage.height}`,`${t.width} × ${t.height} (${t.effective}×${t.capped?" capped":""})`);
+    status.textContent=`${(+scale.toFixed(2))}× selected → ${t.width} × ${t.height}`+
+      (aiMode!=="filter"?` · ${aiPassCount(scale)} AI pass${aiPassCount(scale)>1?"es":""}`:"")+
+      `. Press ✨ Upscale Now`;}
+  else status.textContent=`${(+scale.toFixed(2))}× selected. Load a photo first.`;
+});
+document.querySelectorAll("#zoomRow button").forEach(b=>b.onclick=()=>{
+  const z=+b.dataset.zoom, inner=$("compareInner");
+  inner.style.width=(z*100)+"%";
+  inner.classList.toggle("zoomed",z>1);
+  document.querySelectorAll("#zoomRow button").forEach(x=>x.classList.toggle("active",x===b));
+});
+document.querySelectorAll("#presetChips button[data-preset]").forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
+$("surprise").onclick=()=>{const k=Object.keys(PRESETS);applyPreset(k[Math.floor(Math.random()*k.length)])};
+$("sample").onclick=async()=>{
+  const c=createCanvas(256,144),x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,256,144);g.addColorStop(0,"#7c3cff");g.addColorStop(.55,"#ff3caa");g.addColorStop(1,"#ffd166");
+  x.fillStyle=g;x.fillRect(0,0,256,144);
+  x.fillStyle="#fff";x.beginPath();x.arc(205,38,22,0,7);x.fill();
+  x.fillStyle="#160d27";x.beginPath();x.moveTo(0,144);x.lineTo(70,62);x.lineTo(135,144);x.fill();
+  x.beginPath();x.moveTo(85,144);x.lineTo(165,48);x.lineTo(256,144);x.fill();
+  x.strokeStyle="#ffffffcc";x.lineWidth=1;
+  for(let i=0;i<5;i++){x.beginPath();x.moveTo(12,96+i*9);x.lineTo(90,96+i*9);x.stroke();}
+  x.fillStyle="#fff";x.font="bold 22px Arial";x.fillText("VioletForge",12,30);
+  x.font="11px Arial";x.fillText("144p sample 256x144 -> 4K",12,47);
+  const bmp=await createImageBitmap(c);
+  sourceImage=bmp;sourceName="violetforge-144p-sample";
+  originalCanvas.width=bmp.width;originalCanvas.height=bmp.height;originalCanvas.getContext("2d").drawImage(bmp,0,0);
+  outputCanvas.width=bmp.width;outputCanvas.height=bmp.height;outputCanvas.getContext("2d").drawImage(bmp,0,0);
+  processBtn.disabled=false;downloadBtn.disabled=true;$("copyBtn").disabled=true;
+  const t=targetSize(bmp.width,bmp.height,scale);
+  setStats(`${bmp.width} × ${bmp.height}`,`${t.width} × ${t.height} (${t.effective}×)`);
+  status.textContent=`144p sample loaded 256 × 144. Pick 🎯 To 4K, then ✨ Upscale Now`;
+};
+for(const k of ["sharpen","detail","denoise","contrast","sat"])
+  $(k).oninput=()=>$("v"+k[0].toUpperCase()+k.slice(1)).textContent=$(k).value;
+$("compareRange").oninput=e=>originalCanvas.style.clipPath=`inset(0 ${100-e.target.value}% 0 0)`;
+$("copyBtn").onclick=async()=>{
+  try{await navigator.clipboard.write([new ClipboardItem({"image/png":await new Promise(r=>resultCanvas.toBlob(r,"image/png"))})]);
+    status.textContent="📋 Copied upscaled image!";}
+  catch(e){status.textContent="Copy not allowed here — use Download."}
+};
+
+/* ============ REAL AI SUPER-RESOLUTION (Real-ESRGAN ONNX, in-browser) ============
+   Models (BSD-3-Clause, Xintao Wang / Real-ESRGAN), hosted on Hugging Face with
+   CORS *, verified 2026-12-27: Ultra fp16 33,754,434 B; Fast fp32 4,866,428 B.
+   Runtime: onnxruntime-web 1.22.0 (MIT) from unpkg, WebGPU EP + WASM fallback.
+   Input tensor "input" float32 [1,3,H,W] RGB 0..1 -> "output" [1,3,4H,4W]. */
+const AI_MODELS = {
+  ultra:{label:"AI Ultra · Real-ESRGAN x4plus", sizeMB:33.8, tile:192,
+    url:"https://huggingface.co/othytenk/realesrgan-x4plus/resolve/main/realesrgan_x4plus_fp16.onnx"},
+  fast:{label:"AI Fast · Real-ESRGAN general x4v3", sizeMB:4.9, tile:256,
+    url:"https://huggingface.co/skillsafe-ai/realesr-general-x4v3/resolve/main/model.onnx"}
+};
+const ORT_BASE = "https://unpkg.com/onnxruntime-web@1.22.0/dist/";
+const aiSessions = {};
+let ortPromise = null;
+
+function aiPassCount(s){ return Math.max(1, Math.ceil(Math.log(Math.max(1.01,s)) / Math.log(4))); }
+function setProgress(pct, text){
+  const w=$("progressWrap"); if(!w) return;
+  w.classList.add("on");
+  $("progressFill").style.width = Math.max(0,Math.min(100,pct)) + "%";
+  if(text) $("progressText").textContent = text;
+}
+function hideProgress(){ const w=$("progressWrap"); if(w) w.classList.remove("on"); }
+
+function loadOrt(){
+  if(window.ort) return Promise.resolve(window.ort);
+  if(ortPromise) return ortPromise;
+  ortPromise = new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src = ORT_BASE + "ort.all.min.js";
+    sc.onload = ()=>{
+      try{
+        ort.env.wasm.wasmPaths = ORT_BASE;
+        ort.env.wasm.numThreads = (window.crossOriginIsolated && navigator.hardwareConcurrency)
+          ? Math.min(8, navigator.hardwareConcurrency) : 1;
+        ort.env.wasm.simd = true;
+      }catch(e){ console.warn(e); }
+      resolve(window.ort);
+    };
+    sc.onerror = ()=>{ ortPromise=null; reject(new Error("Could not download AI runtime (onnxruntime-web). Check internet.")); };
+    document.head.appendChild(sc);
+  });
+  return ortPromise;
+}
+
+async function fetchModel(model){
+  const cacheName = "violetforge-models-v1";
+  let cache = null;
+  try{ if(window.caches) cache = await caches.open(cacheName); }catch(e){ cache=null; }
+  if(cache){
+    try{
+      const hit = await cache.match(model.url);
+      if(hit){
+        setProgress(12, "🤖 AI model loaded from browser cache ("+model.sizeMB+" MB, no download)");
+        return await hit.arrayBuffer();
+      }
+    }catch(e){ console.warn("cache read failed", e); }
+  }
+  setProgress(2, "⬇ Downloading AI model "+model.sizeMB+" MB (one time, then cached)…");
+  const resp = await fetch(model.url);
+  if(!resp.ok) throw new Error("Model download failed: HTTP "+resp.status);
+  const total = +resp.headers.get("content-length") || Math.round(model.sizeMB*1048576);
+  let buf;
+  if(resp.body && resp.body.getReader){
+    const reader = resp.body.getReader();
+    const chunks = []; let got = 0;
+    for(;;){
+      const {done, value} = await reader.read();
+      if(done) break;
+      chunks.push(value); got += value.length;
+      setProgress(2 + 10*(got/total),
+        "⬇ Downloading AI model… "+(got/1048576).toFixed(1)+" / "+(total/1048576).toFixed(1)+" MB");
+    }
+    buf = await new Blob(chunks).arrayBuffer();
+  } else {
+    buf = await resp.arrayBuffer();
+  }
+  if(cache){
+    try{ await cache.put(model.url, new Response(buf.slice(0),
+      {headers:{"Content-Type":"application/octet-stream"}})); }catch(e){ console.warn("cache put failed", e); }
+  }
+  setProgress(12, "🤖 AI model downloaded ("+(buf.byteLength/1048576).toFixed(1)+" MB) — cached for next time");
+  return buf;
+}
+
+async function getAiSession(mode){
+  if(aiSessions[mode]) return aiSessions[mode];
+  const model = AI_MODELS[mode];
+  await loadOrt();
+  const buf = await fetchModel(model);
+  setProgress(14, "🧠 Starting AI engine ("+(navigator.gpu?"WebGPU GPU":"WASM CPU")+")…");
+  let session = null, provider = "";
+  const tries = navigator.gpu ? [["webgpu","wasm"],["wasm"]] : [["wasm"]];
+  let lastErr = null;
+  for(const eps of tries){
+    try{
+      session = await ort.InferenceSession.create(buf, {
+        executionProviders: eps, graphOptimizationLevel: "all" });
+      provider = eps[0]==="webgpu" ? "WebGPU GPU ⚡" : "WASM CPU";
+      break;
+    }catch(e){ lastErr = e; console.warn("session", eps, e); }
+  }
+  if(!session) throw lastErr || new Error("AI engine failed to start");
+  aiSessions[mode] = {session, provider, model};
+  gpuMode = model.label + " · " + provider;
+  return aiSessions[mode];
+}
+
+/* One 4x AI pass over a canvas, tiled with overlap so seams don't show and
+   GPU memory stays bounded. Edge-replication padding around the whole image. */
+async function aiPass(canvas, entry, passIdx, passTotal, basePct, spanPct){
+  const {session, model} = entry;
+  const tile = model.tile, pad = 16;
+  const W = canvas.width, H = canvas.height;
+  const padded = createCanvas(W+pad*2, H+pad*2);
+  const px = padded.getContext("2d", {willReadFrequently:true});
+  px.drawImage(canvas, pad, pad);
+  px.drawImage(canvas, 0,0,1,H, 0,pad,pad,H);            // left edge
+  px.drawImage(canvas, W-1,0,1,H, pad+W,pad,pad,H);      // right edge
+  px.drawImage(padded, 0,pad,W+pad*2,1, 0,0,W+pad*2,pad);          // top
+  px.drawImage(padded, 0,pad+H-1,W+pad*2,1, 0,pad+H,W+pad*2,pad);  // bottom
+  const out = createCanvas(W*4, H*4);
+  const ox = out.getContext("2d", {willReadFrequently:true});
+  const cols = Math.ceil(W/tile), rows = Math.ceil(H/tile), total = cols*rows;
+  let done = 0;
+  for(let ty=0; ty<H; ty+=tile){
+    for(let tx=0; tx<W; tx+=tile){
+      const tw = Math.min(tile, W-tx), th = Math.min(tile, H-ty);
+      const iw = tw+pad*2, ih = th+pad*2;
+      const img = px.getImageData(tx, ty, iw, ih).data;
+      const data = new Float32Array(3*iw*ih);
+      const plane = iw*ih;
+      for(let i=0;i<plane;i++){
+        data[i]         = img[i*4]   / 255;
+        data[plane+i]   = img[i*4+1] / 255;
+        data[plane*2+i] = img[i*4+2] / 255;
+      }
+      const inputName = session.inputNames[0];
+      const feeds = {};
+      feeds[inputName] = new ort.Tensor("float32", data, [1,3,ih,iw]);
+      const results = await session.run(feeds);
+      const o = results[session.outputNames[0]];
+      const od = o.data, ow = iw*4;
+      const cropW = tw*4, cropH = th*4, off = pad*4;
+      const tileImg = ox.createImageData(cropW, cropH);
+      const td = tileImg.data, oplane = ow*(ih*4);
+      for(let y=0;y<cropH;y++){
+        const srcRow = (y+off)*ow + off;
+        for(let x=0;x<cropW;x++){
+          const si = srcRow + x, di = (y*cropW + x)*4;
+          td[di]   = Math.max(0, Math.min(255, od[si]*255));
+          td[di+1] = Math.max(0, Math.min(255, od[oplane+si]*255));
+          td[di+2] = Math.max(0, Math.min(255, od[oplane*2+si]*255));
+          td[di+3] = 255;
+        }
+      }
+      ox.putImageData(tileImg, tx*4, ty*4);
+      done++;
+      setProgress(basePct + spanPct*(done/total),
+        "🤖 AI pass "+passIdx+"/"+passTotal+" · tile "+done+"/"+total+
+        " · "+W+"×"+H+" → "+(W*4)+"×"+(H*4));
+      await new Promise(r=>setTimeout(r,0)); // let progress paint
+    }
+  }
+  return out;
+}
+
+async function aiUpscale(base, targetW, targetH, mode){
+  const entry = await getAiSession(mode);
+  const needed = Math.max(targetW/base.width, targetH/base.height);
+  const passes = aiPassCount(needed);
+  let current = base;
+  for(let pass=1; pass<=passes; pass++){
+    const remaining = passes - pass + 1;
+    // Bound memory: if this pass would overshoot the final target a lot,
+    // pre-fit the input so the 4x output lands near the target.
+    const idealW = Math.ceil(targetW / Math.pow(4, remaining));
+    const idealH = Math.ceil(targetH / Math.pow(4, remaining));
+    if(current.width > idealW*1.3 || current.height > idealH*1.3){
+      const fit = createCanvas(Math.max(1,idealW), Math.max(1,idealH));
+      drawHighQuality(fit.getContext("2d"), current, 0,0,current.width,current.height, 0,0,fit.width,fit.height);
+      current = fit;
+    }
+    const basePct = 15 + 75*((pass-1)/passes), spanPct = 75/passes;
+    try{
+      current = await aiPass(current, entry, pass, passes, basePct, spanPct);
+    }catch(e){
+      // WebGPU can fail mid-run on some drivers/dynamic shapes: retry pass on WASM once.
+      if(entry.provider.indexOf("WebGPU")===0){
+        console.warn("WebGPU pass failed, retrying on WASM", e);
+        setProgress(basePct, "⚠ GPU engine hiccup — retrying this pass on CPU (WASM, slower)…");
+        const model = AI_MODELS[mode];
+        const buf = await fetchModel(model);
+        entry.session = await ort.InferenceSession.create(buf, {executionProviders:["wasm"]});
+        entry.provider = "WASM CPU (GPU fallback)";
+        gpuMode = model.label + " · " + entry.provider;
+        current = await aiPass(current, entry, pass, passes, basePct, spanPct);
+      } else throw e;
+    }
+  }
+  if(current.width !== targetW || current.height !== targetH){
+    setProgress(92, "🎯 Fitting AI result to "+targetW+"×"+targetH+"…");
+    current = multiPassResize(current, targetW, targetH);
+  }
+  return current;
+}
+
+function applyAlpha(result, base){
+  // Preserve transparency: AI works on RGB; re-apply upscaled alpha if present.
+  try{
+    const bctx = base.getContext("2d", {willReadFrequently:true});
+    const bd = bctx.getImageData(0,0,base.width,base.height).data;
+    let hasAlpha = false;
+    for(let i=3;i<bd.length;i+=16){ if(bd[i]<255){ hasAlpha=true; break; } }
+    if(!hasAlpha) return result;
+    const aSmall = createCanvas(base.width, base.height);
+    const actx = aSmall.getContext("2d");
+    const aImg = actx.createImageData(base.width, base.height);
+    for(let i=0;i<bd.length;i+=4){
+      aImg.data[i]=aImg.data[i+1]=aImg.data[i+2]=255; aImg.data[i+3]=bd[i+3];
+    }
+    actx.putImageData(aImg,0,0);
+    const aBig = multiPassResize(aSmall, result.width, result.height);
+    const rctx = result.getContext("2d", {willReadFrequently:true});
+    const rImg = rctx.getImageData(0,0,result.width,result.height);
+    const aData = aBig.getContext("2d",{willReadFrequently:true})
+      .getImageData(0,0,result.width,result.height).data;
+    for(let i=3;i<rImg.data.length;i+=4) rImg.data[i]=aData[i];
+    rctx.putImageData(rImg,0,0);
+  }catch(e){ console.warn("alpha preserve failed", e); }
+  return result;
+}
+
+setStats(null,null);
+window.VioletForge={targetSize,multiPassResize,PRESETS,MAX_SIDE,MAX_PIXELS,AI_MODELS,aiPassCount};
+
+processBtn.addEventListener("click", async () => {
+  if (!sourceImage) return;
+
+  processBtn.disabled = true;
+  downloadBtn.disabled = true;
+
+  try {
+    const target = targetSize(sourceImage.width, sourceImage.height, scale);
+    status.textContent = `Upscaling ${sourceImage.width}×${sourceImage.height} → ${target.width}×${target.height} …`;
+    setProgress(1, "Starting…");
+    await new Promise(r => setTimeout(r, 30));
+
+    const base = createCanvas(sourceImage.width, sourceImage.height);
+    base.getContext("2d").drawImage(sourceImage, 0, 0);
+
+    let result = null, aiNote = "";
+    if(aiMode !== "filter"){
+      const passes = aiPassCount(scale);
+      status.textContent = "🤖 AI upscaling "+sourceImage.width+"×"+sourceImage.height+
+        " → "+target.width+"×"+target.height+" · "+passes+" AI pass"+(passes>1?"es":"")+
+        (aiMode==="ultra" ? " · Ultra can take a while on big photos — keep this tab open" : "");
+      try{
+        result = await aiUpscale(base, target.width, target.height, aiMode);
+        aiNote = " · 🤖 "+AI_MODELS[aiMode].label;
+        // Gentle post-polish only (AI already rebuilt the detail)
+        setProgress(95, "✨ Light polish…");
+        const o = opts();
+        const polished = gpuEnhance(result, {sharpen:o.sharpen*0.35, detail:o.detail*0.35,
+          denoise:0, contrast:o.contrast*0.5, sat:o.sat*0.5});
+        if(polished) result = polished;
+        result = applyAlpha(result, base);
+      }catch(e){
+        console.error("AI failed, falling back to GPU filter", e);
+        aiNote = " · ⚠ AI unavailable ("+(e.message||e)+") — GPU filter fallback used";
+        status.textContent = "⚠ AI model could not run here — falling back to GPU filter…";
+        result = null;
+      }
+    }
+    if(!result){
+      setProgress(40, "⚡ GPU filter upscale…");
+      result = multiPassResize(base, target.width, target.height);
+      status.textContent = "GPU enhancing detail…";
+      await new Promise(r => setTimeout(r, 30));
+      result = gpuEnhance(result, opts()) || cpuEnhance(result, opts());
+      if(aiMode==="filter") gpuMode = "GPU Filter ⚡";
+    }
+    setProgress(100, "✅ Done — "+result.width+"×"+result.height);
+    resultCanvas = result;
+
+    outputCanvas.width = result.width;
+    outputCanvas.height = result.height;
+    outputCanvas.getContext("2d").drawImage(result, 0, 0);
+
+    const mime = $("format").value;
+    const q = Number(quality.value) / 100;
+
+    resultBlob = await new Promise(resolve =>
+      result.toBlob(resolve, mime, q)
+    );
+
+    const mb = (resultBlob.size / 1024 / 1024).toFixed(2);
+    setStats(`${sourceImage.width} × ${sourceImage.height}`,
+             `${result.width} × ${result.height} (${target.effective}×)`, `File: ${mb} MB`);
+    status.textContent =
+      `✅ Done! ${sourceImage.width}×${sourceImage.height} → ${result.width}×${result.height} · ${mb} MB` + aiNote +
+      (target.capped ? " (capped at 8192px/64MP for memory)" : "");
+
+    processBtn.disabled = false;
+    downloadBtn.disabled = false;
+    $("copyBtn").disabled = false;
+  } catch (error) {
+    console.error(error);
+    status.textContent =
+      "Processing failed. The image may be too large for available browser memory.";
+    processBtn.disabled = false;
+  }
+});
+
+downloadBtn.addEventListener("click", () => {
+  if (!resultBlob) return;
+
+  const ext = $("format").value === "image/png"
+    ? "png"
+    : $("format").value === "image/webp"
+      ? "webp"
+      : "jpg";
+
+  const url = URL.createObjectURL(resultBlob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${sourceName}-violetforge-${resultCanvas.width}x${resultCanvas.height}.${ext}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script>
+</body>
+</html>
