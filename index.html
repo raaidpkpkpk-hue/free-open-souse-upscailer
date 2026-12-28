@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VioletForge 4K Image Upscaler</title>
+<title>Open Upscaler Studio — AI Upscale + Lightroom-style Photo Editor</title>
 <style>
 :root {
   --violet:#7c3cff;
@@ -249,88 +249,274 @@ button.active{outline:2px solid #ffd166;outline-offset:2px}
 .zoomRow button{width:auto;padding:7px 12px;border-radius:999px;background:#29203d;border:1px solid #4b3970;box-shadow:none;font-size:13px}
 .modeNote{margin-top:10px;color:var(--muted);font-size:13px;text-align:center}
 </style>
+<style>
+/* ===== VioletForge Studio (Lightroom-style) ===== */
+header{padding:64px 20px 4px}
+.app{width:min(1500px,97vw);margin:14px auto 40px}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.stagePanel{background:#171126dd;border:1px solid var(--border);border-radius:22px;padding:16px;box-shadow:0 20px 80px #0007}
+.sidePanel{background:#141021f2;border:1px solid var(--border);border-radius:22px;padding:14px;box-shadow:0 20px 80px #0007;max-height:calc(100vh - 30px);overflow-y:auto;position:sticky;top:14px;scrollbar-width:thin}
+.drop{min-height:86px;padding:16px}
+.drop strong{font-size:17px}
+.stageWrap{margin-top:14px;background:#0b0812;border:1px solid var(--border);border-radius:16px;padding:12px}
+.stageHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stageHead h3{margin:0;color:#e5d7ff;font-size:14px}
+.stageTools{display:flex;gap:6px;flex-wrap:wrap}
+.stageTools button{width:auto;padding:7px 11px;border-radius:999px;background:#29203d;border:1px solid #4b3970;box-shadow:none;font-size:12px}
+.stageView{position:relative;overflow:hidden;border-radius:10px;background:#050309;min-height:300px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.stageInner{position:relative;width:fit-content;max-width:100%;margin:0 auto;transform-origin:center center}
+#studioCanvas{width:auto;max-width:100%;height:auto;max-height:68vh;background:transparent;border-radius:0;margin:0 auto}
+#beforeCanvas{position:absolute;inset:0;width:100%;height:100%;max-height:none;background:transparent;border-radius:0;clip-path:inset(0 100% 0 0);pointer-events:none}
+.baRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.baRow span{font-size:11px;color:var(--muted);white-space:nowrap}
+#compareRange{flex:1;margin:0}
+#histCanvas{width:100%;height:64px;background:#0f0b1b;border:1px solid var(--border);border-radius:10px;margin-top:10px;max-height:none}
+details.sec{border:1px solid var(--border);border-radius:14px;margin-bottom:10px;background:#100b1e;overflow:hidden}
+details.sec>summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:13px;letter-spacing:.04em;color:#e9dcff;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary:after{content:"▾";color:#b794ff}
+details.sec:not([open])>summary:after{content:"▸"}
+.secBody{padding:2px 14px 14px}
+.adjRow{margin:9px 0}
+.adjRow label{display:flex;justify-content:space-between;margin:0 0 2px;font-size:12px;color:#cfc2e8}
+.adjRow label b{color:#fff;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.adjRow input[type=range]{height:22px;cursor:pointer}
+.filterGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.filterBtn{width:auto;padding:0;background:#0f0b1b;border:2px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:none;text-align:center}
+.filterBtn img{width:100%;height:52px;object-fit:cover;display:block;background:#241839}
+.filterBtn span{display:block;padding:5px 2px;font-size:10.5px;font-weight:700;color:#e7d8ff;line-height:1.15}
+.filterBtn.active{border-color:#ffd166;outline:none}
+.chipRow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chipRow button{width:auto;padding:8px 11px;border-radius:999px;background:#29203d;border:1px solid #4b3970;box-shadow:none;font-size:12px}
+.chipRow button.active{outline:2px solid #ffd166;outline-offset:1px}
+#curveCanvas{width:100%;height:170px;background:#0f0b1b;border:1px solid var(--border);border-radius:10px;max-height:none;touch-action:none;cursor:crosshair}
+.hslDots{display:flex;gap:6px;margin:8px 0}
+.hslDots button{width:30px;height:30px;border-radius:50%;padding:0;box-shadow:none;border:2px solid #ffffff33}
+.hslDots button.active{border-color:#ffd166;transform:scale(1.12)}
+.presetList{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.presetList .prow{display:flex;gap:6px}
+.presetList .prow button:first-child{flex:1;text-align:left;background:#29203d;border:1px solid #4b3970;box-shadow:none;padding:9px 12px}
+.presetList .prow button.del{width:auto;background:#3a1830;border:1px solid #6d2b52;box-shadow:none;padding:9px 11px}
+.sidePanel .chips{margin-top:8px}
+.sidePanel .chips button{font-size:12px;padding:8px 11px}
+.sidePanel .actions{margin-top:10px}
+.sidePanel .actions button{min-width:0;flex:1;padding:12px 8px;font-size:13px}
+.exportDims{font-size:12.5px;color:#e7d8ff;background:#0f0b1b;border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-top:8px;text-align:center}
+.miniNote{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.hiddenOld{display:none!important}
+.mobileTabs{display:none}
+@media(max-width:900px){
+  .studio{grid-template-columns:1fr}
+  .sidePanel{position:static;max-height:none;overflow:visible}
+  #studioCanvas{max-height:52vh}
+  .mobileTabs{display:flex;gap:6px;position:sticky;top:8px;z-index:50;background:#141021ee;padding:8px;border:1px solid var(--border);border-radius:14px;margin-bottom:10px}
+  .mobileTabs button{flex:1;padding:10px 4px;border-radius:10px;background:#29203d;border:1px solid #4b3970;box-shadow:none;font-size:12.5px}
+  .mobileTabs button.active{background:linear-gradient(100deg,var(--violet),var(--pink))}
+  .sidePanel[data-tab="filters"] details.sec:not([data-group="filters"]){display:none}
+  .sidePanel[data-tab="adjust"] details.sec:not([data-group="adjust"]){display:none}
+  .sidePanel[data-tab="more"] details.sec:not([data-group="more"]){display:none}
+  header{padding-top:58px}
+}
+</style>
 </head>
 <body>
 
 <header>
-  <h1>VioletForge 4K</h1>
-  <div class="subtitle">
-    🤖 Real AI super-resolution in your browser — Real-ESRGAN neural model rebuilds pixel-level detail (144p → 4K), 100% local. Your photo never uploads; only the AI model downloads once.
-  </div>
+  <h1>Open Upscaler Studio</h1>
+  <div class="subtitle">🎨 Lightroom-style photo studio + 🤖 Real-ESRGAN AI upscaler (144p → 4K) — filters like Vivid, every adjustment, presets, 100% local. Your photo never uploads.</div>
 </header>
 
 <main class="app">
-  <section class="panel">
-
+<div class="studio">
+  <section class="stagePanel">
     <div id="drop" class="drop">
       <div>
-        <strong>Drop an image here</strong>
-        <span>or click to choose a file</span>
-        <small>PNG · JPG · JPEG · WebP · GIF · BMP · AVIF where supported by your browser</small>
+        <strong>📸 Drop a photo here — Studio + AI Upscaler</strong>
+        <span>or click to choose · adjust everything Lightroom-style, then AI upscale to 4K</span>
+        <small>PNG · JPG · WebP · GIF · BMP · AVIF · photo never uploads</small>
       </div>
     </div>
+    <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif">
 
-    <input id="fileInput" type="file"
-      accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif">
-
-    <div class="chips" id="modeChips">
-      <button data-mode="ultra" class="active">🤖 AI Ultra — Real-ESRGAN x4plus (34 MB, best detail)</button>
-      <button data-mode="fast">🤖 AI Fast — Real-ESRGAN general x4v3 (4.9 MB)</button>
-      <button data-mode="filter">⚡ GPU Filter only (no AI)</button>
-    </div>
-    <div class="modeNote" id="modelNote">AI Ultra model downloads once (34 MB), then caches in your browser. First AI run needs internet; your photo stays on this device.</div>
-    <div class="chips" id="scaleChips">
-      <button data-scale="2">2×</button><button data-scale="4" class="active">4× ⭐</button><button data-scale="8">8× (2 AI passes)</button><button data-scale="16">16× (2 AI passes)</button><button data-scale="4k">🎯 To 4K (3840px)</button>
-    </div>
-    <div class="chips" id="presetChips">
-      <button data-preset="photo">📷 Photo</button><button data-preset="anime">🌸 Anime</button><button data-preset="text">🔤 Text / Screenshot</button><button data-preset="portrait">🧑 Portrait Detail</button><button data-preset="night">🌙 Night Denoise</button><button id="surprise">🎲 Surprise Me</button><button id="sample">🧪 Try Sample Image</button>
-    </div>
-
-    <div class="controls">
-      <div class="control"><label>Sharpen <b id="vSharpen">55</b></label><input id="sharpen" type="range" min="0" max="100" value="55"></div>
-      <div class="control"><label>Detail boost <b id="vDetail">45</b></label><input id="detail" type="range" min="0" max="100" value="45"></div>
-      <div class="control"><label>Denoise <b id="vDenoise">25</b></label><input id="denoise" type="range" min="0" max="100" value="25"></div>
-      <div class="control"><label>Contrast <b id="vContrast">12</b></label><input id="contrast" type="range" min="-50" max="80" value="12"></div>
-      <div class="control"><label>Colour pop <b id="vSat">14</b></label><input id="sat" type="range" min="-50" max="100" value="14"></div>
-
-      <div class="control">
-        <label for="format">Output format</label>
-        <select id="format">
-          <option value="image/png">PNG — lossless</option>
-          <option value="image/webp">WebP — smaller file</option>
-          <option value="image/jpeg">JPEG — compatible</option>
-        </select>
+    <div class="stageWrap">
+      <div class="stageHead">
+        <h3>🖼️ Studio Preview <span id="stageBadge" style="color:#b794ff"></span></h3>
+        <div class="stageTools">
+          <button id="zoomFit" class="active">Fit</button>
+          <button id="zoom100">100%</button>
+          <button id="zoom200">200%</button>
+          <button id="holdBefore">👁 Hold: Before</button>
+        </div>
       </div>
-
-      <div class="control">
-        <label for="quality">Quality: <b id="qualityValue">95</b></label>
-        <input id="quality" type="range" min="60" max="100" value="95">
+      <div class="stageView" id="stageView">
+        <div class="stageInner" id="stageInner">
+          <canvas id="studioCanvas" width="960" height="540"></canvas>
+          <canvas id="beforeCanvas" width="960" height="540"></canvas>
+          <span class="tag l">BEFORE</span><span class="tag r">STUDIO</span>
+        </div>
       </div>
+      <div class="baRow"><span>Before</span><input id="compareRange" type="range" min="0" max="100" value="0"><span>After</span></div>
+      <canvas id="histCanvas" width="512" height="64" title="Live histogram"></canvas>
+      <div class="zoomRow" id="zoomRow" style="display:none"><button data-zoom="1" class="active">Fit</button><button data-zoom="2">200% pixels</button><button data-zoom="4">400% pixels</button><button data-zoom="8">800% pixels</button></div>
+      <div class="compareScroll" style="display:none"><div class="compareInner" id="compareInner">
+        <div class="compare"><canvas id="outputCanvas" width="640" height="360"></canvas><canvas id="originalCanvas" width="640" height="360"></canvas></div>
+      </div></div>
     </div>
 
-    <div class="actions">
-      <button id="process" disabled>✨ Upscale Now</button>
-      <button id="download" class="secondary" disabled>⬇ Download Bigger Image</button>
-      <button id="copyBtn" class="secondary" disabled>📋 Copy Result</button>
-      <button id="reset" class="secondary">Reset</button>
-    </div>
     <div class="stats" id="stats"><span class="stat">Input: —</span><span class="stat">Output: —</span><span class="stat">Engine: AI ready to load</span></div>
     <div class="progressWrap" id="progressWrap"><div class="progressBar"><div class="progressFill" id="progressFill"></div></div><div class="progressText" id="progressText">…</div></div>
-    <div id="status" class="status">No image selected. Tip: try the 144p sample, pick 🎯 To 4K, then ✨ Upscale Now.</div>
-
-    <div class="compareWrap"><h3>Before / After — drag slider, zoom in to compare real pixels</h3>
-      <div class="zoomRow" id="zoomRow"><button data-zoom="1" class="active">Fit</button><button data-zoom="2">200% pixels</button><button data-zoom="4">400% pixels</button><button data-zoom="8">800% pixels</button></div>
-      <div class="compareScroll"><div class="compareInner" id="compareInner">
-      <div class="compare"><canvas id="outputCanvas" width="640" height="360"></canvas><canvas id="originalCanvas" width="640" height="360"></canvas><span class="tag l">ORIGINAL</span><span class="tag r">AI UPSCALED</span></div>
-      </div></div>
-      <input id="compareRange" type="range" min="0" max="100" value="50">
-    </div>
-
-    <div class="info">
-      How it works: a real Real-ESRGAN neural network (BSD-3-Clause, by Xintao Wang) runs on your GPU via WebGPU (WASM CPU fallback) with tiled inference. 144p (256×144) → 4K (3840×2160) is ~15×, so the AI runs <b>two 4× passes</b> (256→1024→4096, then fitted to 3840). The AI <b>rebuilds plausible detail</b> pixel by pixel — it cannot recover detail that was never recorded, and faces/text at 144p will be its best guess. Ultra (34 MB model) is slower and sharper — best in Chrome/Edge with WebGPU; on CPU-only browsers use Fast (4.9 MB), which is much quicker. First AI run also downloads the ~22 MB ONNX runtime engine, then everything caches. If the model can't load, VioletForge falls back to the GPU filter so you still get a bigger file. Max 8192px per side / 64 megapixels.
+    <div id="status" class="status">Studio ready with sample photo — try a filter like Vivid, move Exposure, then ✨ AI Upscale.</div>
+    <div class="info" style="text-align:left">
+      <b>How it works:</b> every slider/filter is non-destructive and live. AI Upscale runs a real Real-ESRGAN neural network on your GPU (WebGPU, WASM fallback) with tiled inference — 144p → 4K is ~15×, so two 4× passes. Adjustments then apply on the upscaled result, and Download exports the final full-res edited photo. The AI <b>rebuilds plausible detail</b>; it cannot recover detail never recorded. First AI run downloads the model + ~22 MB runtime, then caches. Max 8192px / 64MP.
     </div>
   </section>
+
+  <aside class="sidePanel" id="sidePanel" data-tab="filters">
+    <div class="mobileTabs" id="mobileTabs">
+      <button data-tab="filters" class="active">🎨 Filters</button>
+      <button data-tab="adjust">🎚️ Adjust</button>
+      <button data-tab="more">✨ AI + Export</button>
+    </div>
+
+    <details class="sec" data-group="filters" open>
+      <summary>🎨 FILTERS</summary>
+      <div class="secBody">
+        <div class="filterGrid" id="filterGrid"></div>
+        <div class="adjRow"><label>Filter intensity <b id="vIntensity">100</b></label>
+          <input id="filterIntensity" type="range" min="0" max="100" value="100"></div>
+        <div class="miniNote">Thumbnails are live from your photo. Pick a filter, then fine-tune with sliders below.</div>
+      </div>
+    </details>
+
+    <details class="sec" data-group="adjust" open>
+      <summary>💡 LIGHT</summary>
+      <div class="secBody" id="lightSliders"></div>
+    </details>
+
+    <details class="sec" data-group="adjust" open>
+      <summary>🌈 COLOR</summary>
+      <div class="secBody" id="colorSliders"></div>
+    </details>
+
+    <details class="sec" data-group="adjust" open>
+      <summary>✨ EFFECTS &amp; DETAIL</summary>
+      <div class="secBody" id="effectSliders"></div>
+    </details>
+
+    <details class="sec" data-group="adjust">
+      <summary>📈 TONE CURVE</summary>
+      <div class="secBody">
+        <canvas id="curveCanvas" width="300" height="170"></canvas>
+        <div class="chipRow" id="curvePresets">
+          <button data-curve="linear" class="active">Linear</button>
+          <button data-curve="scurve">S-Curve</button>
+          <button data-curve="faded">Faded Film</button>
+          <button data-curve="bright">Bright</button>
+        </div>
+        <div class="miniNote">Drag the 5 points to shape your own curve.</div>
+      </div>
+    </details>
+
+    <details class="sec" data-group="adjust">
+      <summary>🎯 COLOR MIXER (HSL)</summary>
+      <div class="secBody">
+        <div class="hslDots" id="hslDots"></div>
+        <div id="hslSliders"></div>
+        <div class="miniNote">Pick a colour, then shift its Hue / Saturation / Luminance — like Lightroom HSL.</div>
+      </div>
+    </details>
+
+    <details class="sec" data-group="adjust">
+      <summary>✂️ CROP &amp; ROTATE</summary>
+      <div class="secBody">
+        <div class="chipRow" id="cropChips">
+          <button data-crop="0" class="active">Original</button>
+          <button data-crop="1">1:1</button>
+          <button data-crop="0.8">4:5</button>
+          <button data-crop="1.7778">16:9</button>
+          <button data-crop="0.5625">9:16</button>
+          <button data-crop="1.5">3:2</button>
+        </div>
+        <div class="chipRow">
+          <button id="rotLeft">↺ Rotate left</button>
+          <button id="rotRight">↻ Rotate right</button>
+          <button id="flipH">⇋ Flip</button>
+        </div>
+        <div class="adjRow"><label>Straighten <b id="vStraighten">0°</b></label>
+          <input id="straighten" type="range" min="-15" max="15" step="0.1" value="0"></div>
+      </div>
+    </details>
+
+    <details class="sec" data-group="more" open>
+      <summary>⭐ MY PRESETS</summary>
+      <div class="secBody">
+        <div class="chipRow">
+          <button id="savePreset">💾 Save current as preset</button>
+          <button id="copySettings">📋 Copy settings</button>
+          <button id="pasteSettings">📥 Paste settings</button>
+          <button id="resetAdjust">↩ Reset all adjustments</button>
+        </div>
+        <div class="presetList" id="presetList"></div>
+        <div class="miniNote">Double-click any slider to reset just that one.</div>
+      </div>
+    </details>
+
+    <details class="sec" data-group="more" open>
+      <summary>🤖 AI UPSCALE</summary>
+      <div class="secBody">
+        <div class="chips" id="modeChips">
+          <button data-mode="ultra" class="active">🤖 AI Ultra (34 MB, best)</button>
+          <button data-mode="fast">🤖 AI Fast (4.9 MB)</button>
+          <button data-mode="filter">⚡ GPU Filter only</button>
+        </div>
+        <div class="modeNote" id="modelNote">AI Ultra model downloads once (34 MB), then caches. Photo stays on this device.</div>
+        <div class="chips" id="scaleChips">
+          <button data-scale="2">2×</button><button data-scale="4" class="active">4× ⭐</button><button data-scale="8">8×</button><button data-scale="16">16×</button><button data-scale="4k">🎯 To 4K</button>
+        </div>
+        <div class="chips" id="presetChips">
+          <button data-preset="photo">📷 Photo</button><button data-preset="anime">🌸 Anime</button><button data-preset="text">🔤 Text</button><button data-preset="portrait">🧑 Portrait</button><button data-preset="night">🌙 Night</button><button id="surprise">🎲 Surprise</button><button id="sample">🧪 Sample</button>
+        </div>
+        <div class="actions"><button id="process" disabled>✨ AI Upscale Now</button></div>
+        <div class="miniNote">Upscale first or edit first — adjustments stay live on the upscaled result either way.</div>
+      </div>
+    </details>
+
+    <details class="sec" data-group="more" open>
+      <summary>⬇ EXPORT</summary>
+      <div class="secBody">
+        <div class="control" style="margin-bottom:10px">
+          <label for="format">Output format</label>
+          <select id="format">
+            <option value="image/png">PNG — lossless</option>
+            <option value="image/webp">WebP — smaller file</option>
+            <option value="image/jpeg">JPEG — compatible</option>
+          </select>
+        </div>
+        <div class="adjRow"><label>Quality <b id="qualityValue">95</b></label>
+          <input id="quality" type="range" min="60" max="100" value="95"></div>
+        <div class="exportDims" id="exportDims">Export: — × —</div>
+        <div class="actions">
+          <button id="download" disabled>⬇ Download Edited Photo</button>
+        </div>
+        <div class="actions">
+          <button id="copyBtn" class="secondary" disabled>📋 Copy</button>
+          <button id="reset" class="secondary">Reset photo</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- legacy AI polish inputs, synced from studio sliders -->
+    <div class="hiddenOld" aria-hidden="true">
+      <input id="sharpen" type="range" min="0" max="100" value="55"><b id="vSharpen">55</b>
+      <input id="detail" type="range" min="0" max="100" value="45"><b id="vDetail">45</b>
+      <input id="denoise" type="range" min="0" max="100" value="25"><b id="vDenoise">25</b>
+      <input id="contrast" type="range" min="-50" max="80" value="12"><b id="vContrast">12</b>
+      <input id="sat" type="range" min="-50" max="100" value="14"><b id="vSat">14</b>
+    </div>
+  </aside>
+</div>
 </main>
+
 
 <script>
 const $ = id => document.getElementById(id);
@@ -975,6 +1161,469 @@ downloadBtn.addEventListener("click", () => {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+</script>
+
+<script>
+/* ===== VioletForge Studio: Lightroom-style adjustments (original code) ===== */
+(function(){
+"use strict";
+const $s=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SLIDERS={
+ light:[["exposure","Exposure"],["contrast","Contrast"],["highlights","Highlights"],["shadows","Shadows"],["whites","Whites"],["blacks","Blacks"]],
+ color:[["temperature","Temperature"],["tint","Tint"],["vibrance","Vibrance"],["saturation","Saturation"]],
+ effects:[["texture","Texture"],["clarity","Clarity"],["dehaze","Dehaze"],["sharpening","Sharpening",0,100],["noise","Noise Reduction",0,100],["vignette","Vignette"],["grain","Grain",0,100]]
+};
+const ADJ_KEYS=[].concat(...Object.values(SLIDERS)).map(x=>x[0]);
+function neutralAdj(){const o={};ADJ_KEYS.forEach(k=>o[k]=0);return o}
+function neutralHsl(){return Array.from({length:8},()=>({h:0,s:0,l:0}))}
+const FILTERS={
+ "Original":{},
+ "Vivid":{contrast:25,saturation:35,vibrance:30,clarity:15,sharpening:20},
+ "Vivid Warm":{contrast:25,saturation:35,vibrance:30,clarity:15,sharpening:20,temperature:38,tint:10},
+ "Vivid Cool":{contrast:25,saturation:35,vibrance:30,clarity:15,sharpening:20,temperature:-38},
+ "Dramatic":{contrast:45,highlights:-32,shadows:-25,clarity:32,vibrance:20,vignette:-28,sharpening:15},
+ "Dramatic Warm":{contrast:45,highlights:-32,shadows:-25,clarity:32,vibrance:20,vignette:-28,temperature:40,tint:12},
+ "Dramatic Cool":{contrast:45,highlights:-32,shadows:-25,clarity:32,vibrance:20,vignette:-28,temperature:-40},
+ "Mono":{saturation:-100,contrast:22,clarity:16,grain:16,sharpening:15},
+ "Silvertone":{saturation:-86,contrast:10,highlights:22,shadows:12,grain:10,temperature:-12},
+ "Noir":{saturation:-100,contrast:58,blacks:-42,highlights:-15,vignette:-48,grain:26,clarity:20},
+ "Golden Hour":{temperature:48,tint:16,exposure:10,highlights:-16,shadows:22,vibrance:36,saturation:20,vignette:-14},
+ "Kerala Green":{temperature:-10,tint:-22,vibrance:42,saturation:26,shadows:16,clarity:12,sharpening:15,hsl:{3:{h:0,s:38,l:6},2:{h:0,s:25,l:0}}},
+ "Cinematic":{contrast:22,highlights:-22,shadows:12,temperature:-16,tint:10,saturation:-16,vignette:-32,grain:20,dehaze:12},
+ "Portrait Glow":{exposure:12,highlights:-26,shadows:26,clarity:-22,texture:-26,vibrance:22,saturation:8,sharpening:10,temperature:12},
+ "Anime Pop":{saturation:48,vibrance:36,contrast:22,clarity:22,sharpening:38,texture:18},
+ "Night City":{exposure:-10,contrast:32,highlights:22,shadows:-22,temperature:-26,tint:26,saturation:32,clarity:26,vignette:-36,sharpening:20}
+};
+const S={adj:neutralAdj(),hsl:neutralHsl(),curve:[0,.25,.5,.75,1],crop:0,rot:0,flip:false,straighten:0,filter:"Original",intensity:100};
+let filterBase=null, proxy=null, lastSrcKey="", rafPending=false, thumbTimer=null;
+
+/* ---------- WebGL adjustment renderer ---------- */
+const VS="attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+const FS=[
+"precision highp float;varying vec2 v;",
+"uniform sampler2D t;uniform sampler2D curveTex;uniform vec2 px;",
+"uniform vec4 crop;uniform float straighten;uniform float flipX;uniform float rot90;uniform float fillScale;",
+"uniform vec4 p1;uniform vec4 p2;uniform vec4 p3;uniform vec4 p4;uniform float grainAmt;",
+"uniform float hslH[8];uniform float hslS[8];uniform float hslL[8];",
+"vec2 xform(vec2 uv){vec2 c=uv-.5;if(flipX>.5)c.x=-c.x;",
+" if(rot90>.5&&rot90<1.5)c=vec2(c.y,-c.x);else if(rot90>1.5&&rot90<2.5)c=-c;else if(rot90>2.5)c=vec2(-c.y,c.x);",
+" float a=straighten;float ca=cos(a),sa=sin(a);c=mat2(ca,-sa,sa,ca)*c;c*=fillScale;",
+" return crop.xy+(c+.5)*crop.zw;}",
+"vec3 raw(vec2 uv){return texture2D(t,clamp(uv,0.001,0.999)).rgb;}",
+"vec3 rgb2hsl(vec3 c){float mx=max(max(c.r,c.g),c.b);float mn=min(min(c.r,c.g),c.b);float l=(mx+mn)*.5;float d=mx-mn;",
+" if(d<0.0001)return vec3(0.,0.,l);float s=l>.5?d/(2.-mx-mn):d/(mx+mn);float h;",
+" if(mx==c.r)h=mod((c.g-c.b)/d,6.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;",
+" return vec3(h/6.,s,l);}",
+"float hue2rgb(float p,float q,float t){if(t<0.)t+=1.;if(t>1.)t-=1.;",
+" if(t<1./6.)return p+(q-p)*6.*t;if(t<.5)return q;if(t<2./3.)return p+(q-p)*(2./3.-t)*6.;return p;}",
+"vec3 hsl2rgb(vec3 c){if(c.y<0.0001)return vec3(c.z);float q=c.z<.5?c.z*(1.+c.y):c.z+c.y-c.z*c.y;float p=2.*c.z-q;",
+" return vec3(hue2rgb(p,q,c.x+1./3.),hue2rgb(p,q,c.x),hue2rgb(p,q,c.x-1./3.));}",
+"float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+"void main(){vec2 uv=xform(v);vec3 c=raw(uv);",
+" vec3 blur1=(raw(uv+px*vec2(-1,-1))+raw(uv+px*vec2(0,-1))+raw(uv+px*vec2(1,-1))+raw(uv+px*vec2(-1,0))+c+raw(uv+px*vec2(1,0))+raw(uv+px*vec2(-1,1))+raw(uv+px*vec2(0,1))+raw(uv+px*vec2(1,1)))/9.;",
+" vec3 blur4=(raw(uv+px*vec2(-4,0))+raw(uv+px*vec2(4,0))+raw(uv+px*vec2(0,-4))+raw(uv+px*vec2(0,4))+raw(uv+px*vec2(-3,-3))+raw(uv+px*vec2(3,-3))+raw(uv+px*vec2(-3,3))+raw(uv+px*vec2(3,3)))/8.;",
+" c=mix(c,blur1,p4.z*.75);",                       /* noise reduction */
+" c+=(c-blur1)*(p4.y*1.5);",                       /* sharpening */
+" c+=(c-blur4)*(p3.w*.9+p3.z*.55);",               /* clarity + texture */
+" c.r*=1.+p2.z*.22;c.b*=1.-p2.z*.22;c.g*=1.+p2.w*.10;c.r*=1.+p2.w*.05;c.b*=1.+p2.w*.05;", /* temp/tint */
+" c*=pow(2.,p1.x);",                               /* exposure EV */
+" float lum=dot(c,vec3(.299,.587,.114));",
+" float hi=smoothstep(.45,1.,lum);float sh=1.-smoothstep(0.,.55,lum);",
+" c+=hi*p1.z*.35;c+=sh*p1.w*.35;",                 /* highlights/shadows */
+" c=mix(c,c* (1.+p2.x*.5),smoothstep(.6,1.,lum));",/* whites */
+" c=mix(c,c+ p2.y*.25*(1.-lum),1.-smoothstep(0.,.4,lum));", /* blacks */
+" c=(c-.5)*(1.+p1.y)+.5;",                         /* contrast */
+" float dh=p4.x;c=(c-.5)*(1.+dh*.45)+.5-dh*.06;",  /* dehaze */
+" lum=dot(c,vec3(.299,.587,.114));",
+" float curSat=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);",
+" float vib=p3.x*(1.-clamp(curSat,0.,1.));",
+" c=mix(vec3(lum),c,1.+p3.y+vib+dh*.35);",         /* saturation+vibrance */
+" vec3 hsl=rgb2hsl(clamp(c,0.,1.));float centers[8];",
+" centers[0]=0.;centers[1]=.083;centers[2]=.167;centers[3]=.333;centers[4]=.5;centers[5]=.667;centers[6]=.792;centers[7]=.917;",
+" for(int i=0;i<8;i++){float d=abs(hsl.x-centers[i]);d=min(d,1.-d);",
+"  float w=clamp(1.-d*6.,0.,1.);w*=w;",
+"  hsl.x=fract(hsl.x+hslH[i]*w);hsl.y=clamp(hsl.y*(1.+hslS[i]*w),0.,1.);hsl.z=clamp(hsl.z+hslL[i]*w,0.,1.);}",
+" c=hsl2rgb(hsl);",
+" c.r=texture2D(curveTex,vec2(clamp(c.r,0.,1.),.5)).r;",
+" c.g=texture2D(curveTex,vec2(clamp(c.g,0.,1.),.5)).g;",
+" c.b=texture2D(curveTex,vec2(clamp(c.b,0.,1.),.5)).b;",
+" float dist=distance(v,vec2(.5));c*=1.+p4.w*smoothstep(.35,.85,dist)*1.4;", /* vignette */
+" c+=(hash(v*vec2(1920.,1080.))-.5)*grainAmt*.28;",/* grain */
+" gl_FragColor=vec4(clamp(c,0.,1.),texture2D(t,clamp(uv,0.001,0.999)).a);}"
+].join("\n");
+function makeGL(canvas){
+ const gl=canvas.getContext("webgl",{preserveDrawingBuffer:true})||canvas.getContext("experimental-webgl",{preserveDrawingBuffer:true});
+ if(!gl)return null;
+ function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(s));return null}return s}
+ const vs=sh(gl.VERTEX_SHADER,VS),fs=sh(gl.FRAGMENT_SHADER,FS);
+ if(!vs||!fs)return null;
+ const prog=gl.createProgram();gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.warn(gl.getProgramInfoLog(prog));return null}
+ gl.useProgram(prog);
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(prog,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ function tex(unit){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t}
+ return {gl,prog,tex:tex(0),curveTex:tex(1),maxTex:gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096};
+}
+let studioGL=null, offGL=null, offCanvas=null;
+function curveLUT(points){
+ const out=new Uint8Array(256*4),xs=[0,.25,.5,.75,1];
+ for(let i=0;i<256;i++){const x=i/255;let seg=0;while(seg<3&&x>xs[seg+1])seg++;
+  const p0=points[Math.max(0,seg-1)],p1=points[seg],p2=points[seg+1],p3=points[Math.min(4,seg+2)];
+  const t=(x-xs[seg])/(xs[seg+1]-xs[seg]),t2=t*t,t3=t2*t;
+  let y=.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3);
+  const v=clamp(Math.round(y*255),0,255);out[i*4]=out[i*4+1]=out[i*4+2]=v;out[i*4+3]=255}
+ return out;
+}
+function cropRect(srcW,srcH){
+ const rotSwap=(S.rot%2===1), w=rotSwap?srcH:srcW, h=rotSwap?srcW:srcH;
+ if(!S.crop)return{x:0,y:0,w:1,h:1,outW:w,outH:h};
+ const target=S.crop, cur=w/h;let cw=1,ch=1;
+ if(cur>target)cw=target/cur;else ch=cur/target;
+ return{x:(1-cw)/2,y:(1-ch)/2,w:cw,h:ch,outW:Math.round(w*cw),outH:Math.round(h*ch)};
+}
+function renderGL(ctxObj,canvas,src,adj,hsl,curve){
+ const {gl,prog}=ctxObj, a=adj;
+ gl.viewport(0,0,canvas.width,canvas.height);gl.useProgram(prog);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ctxObj.tex);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ctxObj.curveTex);
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,curveLUT(curve));
+ const U=n=>gl.getUniformLocation(prog,n), cr=cropRect(src.width,src.height);
+ gl.uniform1i(U("t"),0);gl.uniform1i(U("curveTex"),1);
+ gl.uniform2f(U("px"),1/src.width,1/src.height);
+ gl.uniform4f(U("crop"),cr.x,cr.y,cr.w,cr.h);
+ gl.uniform1f(U("straighten"),S.straighten*Math.PI/180);
+ gl.uniform1f(U("flipX"),S.flip?1:0);gl.uniform1f(U("rot90"),S.rot);
+ gl.uniform1f(U("fillScale"),1/(1+Math.abs(Math.sin(S.straighten*Math.PI/180))*1.4));
+ gl.uniform4f(U("p1"),a.exposure/50,a.contrast/100,a.highlights/100,a.shadows/100);
+ gl.uniform4f(U("p2"),a.whites/100,a.blacks/100,a.temperature/100,a.tint/100);
+ gl.uniform4f(U("p3"),a.vibrance/100,a.saturation/100,a.texture/100,a.clarity/100);
+ gl.uniform4f(U("p4"),a.dehaze/100,a.sharpening/100,a.noise/100,a.vignette/100);
+ gl.uniform1f(U("grainAmt"),a.grain/100);
+ gl.uniform1fv(U("hslH[0]"),hsl.map(c=>c.h/100*.5));
+ gl.uniform1fv(U("hslS[0]"),hsl.map(c=>c.s/100));
+ gl.uniform1fv(U("hslL[0]"),hsl.map(c=>c.l/100*.5));
+ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.finish();
+}
+function renderCPU(canvas,src,adj){
+ const x=canvas.getContext("2d"),a=adj;
+ x.filter=`brightness(${100+a.exposure*.9+a.shadows*.25+a.highlights*.15}%) contrast(${100+a.contrast+a.clarity*.3+a.dehaze*.3}%) saturate(${Math.max(0,100+a.saturation+a.vibrance*.7)}%) sepia(${Math.max(0,a.temperature)*.45}%) hue-rotate(${-a.temperature*.12+a.tint*.15}deg)`;
+ x.drawImage(src,0,0,canvas.width,canvas.height);x.filter="none";
+ if(a.vignette){const g=x.createRadialGradient(canvas.width/2,canvas.height/2,canvas.width*.35,canvas.width/2,canvas.height/2,canvas.width*.75);
+  g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,a.vignette<0?`rgba(0,0,0,${-a.vignette/130})`:`rgba(255,255,255,${a.vignette/160})`);
+  x.fillStyle=g;x.fillRect(0,0,canvas.width,canvas.height)}
+}
+function renderInto(canvas,src,adj,hsl,curve,useOff){
+ const cr=cropRect(src.width,src.height);
+ const scaleF=Math.min(1,canvas.dataset.maxSide?+canvas.dataset.maxSide/Math.max(cr.outW,cr.outH):1);
+ canvas.width=Math.max(2,Math.round(cr.outW*scaleF));canvas.height=Math.max(2,Math.round(cr.outH*scaleF));
+ if(useOff){
+   if(!offCanvas){offCanvas=document.createElement("canvas");offGL=makeGL(offCanvas)}
+   if(offGL){offCanvas.width=canvas.width;offCanvas.height=canvas.height;
+     renderGL(offGL,offCanvas,src,adj,hsl,curve);
+     canvas.getContext("2d").drawImage(offCanvas,0,0);return true}
+ }else{
+   if(!studioGL)studioGL=makeGL(canvas);
+   if(studioGL){renderGL(studioGL,canvas,src,adj,hsl,curve);return true}
+ }
+ renderCPU(canvas,src,adj);return false;
+}
+
+/* ---------- state / preview ---------- */
+function srcFull(){return (typeof resultCanvas!=="undefined"&&resultCanvas)?resultCanvas:originalCanvas}
+function buildProxy(){
+ const src=srcFull();if(!src||src.width<2)return false;
+ const maxSide=(navigator.deviceMemory&&navigator.deviceMemory<=2)?800:1152;
+ const f=Math.min(1,maxSide/Math.max(src.width,src.height));
+ proxy=document.createElement("canvas");
+ proxy.width=Math.max(2,Math.round(src.width*f));proxy.height=Math.max(2,Math.round(src.height*f));
+ proxy.getContext("2d").drawImage(src,0,0,proxy.width,proxy.height);
+ const bc=$s("beforeCanvas");bc.width=proxy.width;bc.height=proxy.height;
+ bc.getContext("2d").drawImage(proxy,0,0);
+ $s("stageBadge").textContent=(typeof resultCanvas!=="undefined"&&resultCanvas)?"· AI upscaled "+src.width+"×"+src.height:"· original "+src.width+"×"+src.height;
+ scheduleThumbs();return true;
+}
+function exportDims(){const src=srcFull();if(!src||src.width<2)return null;const cr=cropRect(src.width,src.height);return{w:cr.outW,h:cr.outH}}
+function renderPreview(){
+ if(!proxy&&!buildProxy())return;
+ renderInto($s("studioCanvas"),proxy,S.adj,S.hsl,S.curve,false);
+ drawHistogram();updateExportDims();syncLegacy();
+}
+function queueRender(){if(rafPending)return;rafPending=true;requestAnimationFrame(()=>{rafPending=false;renderPreview()})}
+function updateExportDims(){const d=exportDims();
+ $s("exportDims").textContent=d?`Export: ${d.w} × ${d.h} px · ${$s("format").value.split("/")[1].toUpperCase()}`:"Export: — × —"}
+function drawHistogram(){
+ try{const hc=$s("histCanvas"),x=hc.getContext("2d"),tmp=document.createElement("canvas");
+ tmp.width=128;tmp.height=128;const tx=tmp.getContext("2d",{willReadFrequently:true});
+ tx.drawImage($s("studioCanvas"),0,0,128,128);const d=tx.getImageData(0,0,128,128).data;
+ const bins=[new Float32Array(64),new Float32Array(64),new Float32Array(64)];
+ for(let i=0;i<d.length;i+=4)for(let c=0;c<3;c++)bins[c][d[i+c]>>2]++;
+ x.clearRect(0,0,512,64);const cols=["rgba(255,80,110,.75)","rgba(90,255,170,.65)","rgba(90,160,255,.75)"];
+ bins.forEach((b,c)=>{const mx=Math.max(...b,1);x.fillStyle=cols[c];x.beginPath();x.moveTo(0,64);
+  for(let i=0;i<64;i++)x.lineTo(i*8,64-(b[i]/mx)*60);x.lineTo(512,64);x.fill()});
+ }catch(e){}
+}
+function syncLegacy(){
+ const a=S.adj,set=(id,v)=>{const el=$s(id);if(el){el.value=clamp(Math.round(v),+el.min,+el.max);
+   const lab=$s("v"+id[0].toUpperCase()+id.slice(1));if(lab)lab.textContent=el.value}};
+ set("sharpen",55+a.sharpening*.45);set("detail",45+a.texture*.4+a.clarity*.2);
+ set("denoise",25+a.noise*.6);set("contrast",12+a.contrast*.4);
+ set("sat",14+a.saturation*.5+a.vibrance*.3);
+}
+
+/* ---------- sliders UI ---------- */
+const sliderEls={};
+function buildSliders(containerId,list){
+ const box=$s(containerId);
+ list.forEach(([key,label,min,max])=>{
+  const row=document.createElement("div");row.className="adjRow";
+  row.innerHTML=`<label>${label} <b id="sv_${key}">0</b></label>`;
+  const inp=document.createElement("input");inp.type="range";
+  inp.min=min!==undefined?min:-100;inp.max=max!==undefined?max:100;inp.value=0;inp.id="sl_"+key;
+  inp.addEventListener("input",()=>{S.adj[key]=+inp.value;$s("sv_"+key).textContent=inp.value;
+    clearFilterHighlight();queueRender()});
+  inp.addEventListener("dblclick",()=>{inp.value=0;inp.dispatchEvent(new Event("input"))});
+  row.appendChild(inp);box.appendChild(row);sliderEls[key]=inp;
+ });
+}
+buildSliders("lightSliders",SLIDERS.light);
+buildSliders("colorSliders",SLIDERS.color);
+buildSliders("effectSliders",SLIDERS.effects);
+function refreshSliders(){ADJ_KEYS.forEach(k=>{if(sliderEls[k]){sliderEls[k].value=S.adj[k];$s("sv_"+k).textContent=Math.round(S.adj[k])}})}
+
+/* ---------- filters ---------- */
+function clearFilterHighlight(){S.filter="Custom";
+ document.querySelectorAll(".filterBtn").forEach(b=>b.classList.remove("active"))}
+function applyFilter(name){
+ const f=FILTERS[name]||{};S.filter=name;
+ filterBase={adj:Object.assign(neutralAdj(),f),hsl:neutralHsl()};
+ if(f.hsl)Object.keys(f.hsl).forEach(i=>filterBase.hsl[+i]=Object.assign({h:0,s:0,l:0},f.hsl[i]));
+ applyIntensity();
+ document.querySelectorAll(".filterBtn").forEach(b=>b.classList.toggle("active",b.dataset.filter===name));
+ status.textContent="🎨 Filter: "+name+" — drag intensity or fine-tune sliders";
+}
+function applyIntensity(){
+ if(!filterBase)return;const k=S.intensity/100;
+ ADJ_KEYS.forEach(key=>S.adj[key]=Math.round((filterBase.adj[key]||0)*k));
+ S.hsl=filterBase.hsl.map(c=>({h:Math.round(c.h*k),s:Math.round(c.s*k),l:Math.round(c.l*k)}));
+ refreshSliders();refreshHsl();queueRender();
+}
+(function buildFilters(){
+ const grid=$s("filterGrid");
+ Object.keys(FILTERS).forEach(name=>{
+  const b=document.createElement("button");b.className="filterBtn"+(name==="Original"?" active":"");
+  b.dataset.filter=name;b.innerHTML=`<img alt=""><span>${name}</span>`;
+  b.onclick=()=>applyFilter(name);grid.appendChild(b);
+ });
+ $s("filterIntensity").addEventListener("input",e=>{S.intensity=+e.target.value;
+   $s("vIntensity").textContent=S.intensity;applyIntensity()});
+})();
+function scheduleThumbs(){clearTimeout(thumbTimer);thumbTimer=setTimeout(makeThumbs,250)}
+function makeThumbs(){
+ if(!proxy)return;
+ const small=document.createElement("canvas");
+ const f=Math.min(1,160/Math.max(proxy.width,proxy.height));
+ small.width=Math.max(2,Math.round(proxy.width*f));small.height=Math.max(2,Math.round(proxy.height*f));
+ small.getContext("2d").drawImage(proxy,0,0,small.width,small.height);
+ document.querySelectorAll(".filterBtn").forEach(b=>{
+  const name=b.dataset.filter,fd=FILTERS[name]||{};
+  const adj=Object.assign(neutralAdj(),fd),hsl=neutralHsl();
+  if(fd.hsl)Object.keys(fd.hsl).forEach(i=>hsl[+i]=Object.assign({h:0,s:0,l:0},fd.hsl[i]));
+  const c=document.createElement("canvas");c.dataset.maxSide=160;
+  const saveCrop=S.crop,saveRot=S.rot,saveFlip=S.flip,saveStr=S.straighten;
+  S.crop=0;S.rot=0;S.flip=false;S.straighten=0;
+  renderInto(c,small,adj,hsl,[0,.25,.5,.75,1],true);
+  S.crop=saveCrop;S.rot=saveRot;S.flip=saveFlip;S.straighten=saveStr;
+  const img=b.querySelector("img");if(img)img.src=c.toDataURL("image/jpeg",.72);
+ });
+}
+
+/* ---------- tone curve ---------- */
+const CURVES={linear:[0,.25,.5,.75,1],scurve:[0,.16,.5,.84,1],faded:[.14,.34,.55,.78,.92],bright:[.06,.38,.62,.84,1]};
+function drawCurve(){
+ const c=$s("curveCanvas"),x=c.getContext("2d"),W=c.width,H=c.height;
+ x.clearRect(0,0,W,H);x.strokeStyle="#30244b";x.lineWidth=1;
+ for(let i=1;i<4;i++){x.beginPath();x.moveTo(W*i/4,0);x.lineTo(W*i/4,H);x.stroke();
+  x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W,H*i/4);x.stroke()}
+ x.strokeStyle="#ffffff33";x.beginPath();x.moveTo(0,H);x.lineTo(W,0);x.stroke();
+ const lut=curveLUT(S.curve);x.strokeStyle="#ff5da2";x.lineWidth=2.5;x.beginPath();
+ for(let i=0;i<256;i++){const px=i/255*W,py=H-(lut[i*4]/255)*H;i?x.lineTo(px,py):x.moveTo(px,py)}
+ x.stroke();
+ S.curve.forEach((y,i)=>{x.fillStyle="#ffd166";x.beginPath();
+  x.arc(i/4*W,H-y*H,7,0,7);x.fill();x.strokeStyle="#7c3cff";x.stroke()});
+}
+(function curveUI(){
+ const c=$s("curveCanvas");let drag=-1;
+ function pos(e){const r=c.getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width*c.width,y:(e.clientY-r.top)/r.height*c.height}}
+ c.addEventListener("pointerdown",e=>{const p=pos(e);drag=-1;let best=1e9;
+  S.curve.forEach((y,i)=>{const d=Math.hypot(p.x-i/4*c.width,p.y-(c.height-y*c.height));
+   if(d<best){best=d;drag=i}});c.setPointerCapture(e.pointerId);move(e)});
+ function move(e){if(drag<0)return;const p=pos(e);
+  S.curve[drag]=clamp(1-p.y/c.height,0,1);drawCurve();queueRender();
+  document.querySelectorAll("#curvePresets button").forEach(b=>b.classList.remove("active"))}
+ c.addEventListener("pointermove",move);
+ c.addEventListener("pointerup",()=>drag=-1);
+ document.querySelectorAll("#curvePresets button").forEach(b=>b.onclick=()=>{
+  S.curve=CURVES[b.dataset.curve].slice();
+  document.querySelectorAll("#curvePresets button").forEach(x=>x.classList.toggle("active",x===b));
+  drawCurve();queueRender()});
+ drawCurve();
+})();
+
+/* ---------- HSL mixer ---------- */
+const HSL_COLORS=[["Red","#ff3b30"],["Orange","#ff9500"],["Yellow","#ffd60a"],["Green","#32d74b"],["Aqua","#64d2ff"],["Blue","#0a84ff"],["Purple","#bf5af2"],["Magenta","#ff375f"]];
+let hslSel=3;const hslEls={};
+(function hslUI(){
+ const dots=$s("hslDots");
+ HSL_COLORS.forEach(([name,col],i)=>{const b=document.createElement("button");
+  b.style.background=col;b.title=name;b.className=i===hslSel?"active":"";
+  b.onclick=()=>{hslSel=i;dots.querySelectorAll("button").forEach((x,j)=>x.classList.toggle("active",j===i));refreshHsl()};
+  dots.appendChild(b)});
+ const box=$s("hslSliders");
+ [["h","Hue"],["s","Saturation"],["l","Luminance"]].forEach(([key,label])=>{
+  const row=document.createElement("div");row.className="adjRow";
+  row.innerHTML=`<label>${label} <b id="hv_${key}">0</b></label>`;
+  const inp=document.createElement("input");inp.type="range";inp.min=-100;inp.max=100;inp.value=0;
+  inp.addEventListener("input",()=>{S.hsl[hslSel][key]=+inp.value;$s("hv_"+key).textContent=inp.value;queueRender()});
+  inp.addEventListener("dblclick",()=>{inp.value=0;inp.dispatchEvent(new Event("input"))});
+  row.appendChild(inp);box.appendChild(row);hslEls[key]=inp});
+})();
+function refreshHsl(){["h","s","l"].forEach(k=>{if(hslEls[k]){hslEls[k].value=S.hsl[hslSel][k];$s("hv_"+k).textContent=S.hsl[hslSel][k]}})}
+
+/* ---------- crop / rotate / zoom / compare ---------- */
+document.querySelectorAll("#cropChips button").forEach(b=>b.onclick=()=>{
+ S.crop=+b.dataset.crop;
+ document.querySelectorAll("#cropChips button").forEach(x=>x.classList.toggle("active",x===b));queueRender()});
+$s("rotLeft").onclick=()=>{S.rot=(S.rot+3)%4;queueRender()};
+$s("rotRight").onclick=()=>{S.rot=(S.rot+1)%4;queueRender()};
+$s("flipH").onclick=()=>{S.flip=!S.flip;queueRender()};
+$s("straighten").addEventListener("input",e=>{S.straighten=+e.target.value;
+ $s("vStraighten").textContent=S.straighten.toFixed(1)+"°";queueRender()});
+let zoom=1,panX=0,panY=0;
+function applyZoom(){$s("stageInner").style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;
+ ["zoomFit","zoom100","zoom200"].forEach((id,i)=>$s(id).classList.toggle("active",zoom===[1,1.8,3][i]))}
+$s("zoomFit").onclick=()=>{zoom=1;panX=panY=0;applyZoom()};
+$s("zoom100").onclick=()=>{zoom=1.8;applyZoom()};
+$s("zoom200").onclick=()=>{zoom=3;applyZoom()};
+(function panUI(){const view=$s("stageView");let down=null;
+ view.addEventListener("pointerdown",e=>{if(zoom<=1)return;down={x:e.clientX-panX,y:e.clientY-panY};view.setPointerCapture(e.pointerId)});
+ view.addEventListener("pointermove",e=>{if(!down)return;panX=e.clientX-down.x;panY=e.clientY-down.y;applyZoom()});
+ view.addEventListener("pointerup",()=>down=null);
+ view.addEventListener("wheel",e=>{e.preventDefault();zoom=clamp(zoom*(e.deltaY<0?1.12:.89),1,5);
+  if(zoom===1)panX=panY=0;applyZoom()},{passive:false});
+})();
+function setCompare(v){$s("beforeCanvas").style.clipPath=`inset(0 ${100-v}% 0 0)`}
+$s("compareRange").addEventListener("input",e=>setCompare(+e.target.value));
+const hold=$s("holdBefore");
+hold.addEventListener("pointerdown",()=>setCompare(100));
+["pointerup","pointerleave"].forEach(ev=>hold.addEventListener(ev,()=>setCompare(+$s("compareRange").value)));
+document.querySelectorAll("#mobileTabs button").forEach(b=>b.onclick=()=>{
+ $s("sidePanel").dataset.tab=b.dataset.tab;
+ document.querySelectorAll("#mobileTabs button").forEach(x=>x.classList.toggle("active",x===b))});
+
+/* ---------- presets / settings ---------- */
+function snapshot(){return JSON.parse(JSON.stringify({adj:S.adj,hsl:S.hsl,curve:S.curve,crop:S.crop,rot:S.rot,flip:S.flip,straighten:S.straighten,filter:S.filter,intensity:S.intensity}))}
+function restore(snap){
+ if(!snap||!snap.adj)throw new Error("bad settings");
+ S.adj=Object.assign(neutralAdj(),snap.adj);
+ S.hsl=(snap.hsl&&snap.hsl.length===8)?snap.hsl:neutralHsl();
+ S.curve=(snap.curve&&snap.curve.length===5)?snap.curve:[0,.25,.5,.75,1];
+ S.crop=snap.crop||0;S.rot=snap.rot||0;S.flip=!!snap.flip;S.straighten=snap.straighten||0;
+ S.intensity=snap.intensity||100;$s("filterIntensity").value=S.intensity;$s("vIntensity").textContent=S.intensity;
+ $s("straighten").value=S.straighten;$s("vStraighten").textContent=(+S.straighten).toFixed(1)+"°";
+ document.querySelectorAll("#cropChips button").forEach(x=>x.classList.toggle("active",+x.dataset.crop===S.crop));
+ refreshSliders();refreshHsl();drawCurve();queueRender();
+}
+function loadPresets(){try{return JSON.parse(localStorage.getItem("violetforge-studio-presets")||"[]")}catch(e){return[]}}
+function renderPresetList(){
+ const list=$s("presetList"),presets=loadPresets();list.innerHTML="";
+ if(!presets.length){list.innerHTML='<div class="miniNote">No saved presets yet — dial in a look and save it.</div>';return}
+ presets.forEach((p,i)=>{const row=document.createElement("div");row.className="prow";
+  const b=document.createElement("button");b.textContent="⭐ "+p.name;
+  b.onclick=()=>{restore(p.settings);status.textContent="⭐ Preset applied: "+p.name};
+  const d=document.createElement("button");d.className="del";d.textContent="🗑";
+  d.onclick=()=>{const arr=loadPresets();arr.splice(i,1);
+   localStorage.setItem("violetforge-studio-presets",JSON.stringify(arr));renderPresetList()};
+  row.appendChild(b);row.appendChild(d);list.appendChild(row)});
+}
+$s("savePreset").onclick=()=>{const name=prompt("Preset name:","My Look "+(loadPresets().length+1));
+ if(!name)return;const arr=loadPresets();arr.push({name,settings:snapshot()});
+ localStorage.setItem("violetforge-studio-presets",JSON.stringify(arr));renderPresetList();
+ status.textContent="💾 Preset saved: "+name};
+$s("copySettings").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(snapshot()));
+ status.textContent="📋 Settings copied — paste them on another photo/device"}catch(e){prompt("Copy settings:",JSON.stringify(snapshot()))}};
+$s("pasteSettings").onclick=()=>{const txt=prompt("Paste settings JSON:");if(!txt)return;
+ try{restore(JSON.parse(txt));status.textContent="📥 Settings applied"}catch(e){status.textContent="⚠ Those settings could not be read"}};
+$s("resetAdjust").onclick=()=>{restore({adj:neutralAdj(),hsl:neutralHsl(),curve:[0,.25,.5,.75,1],crop:0,rot:0,flip:false,straighten:0,intensity:100});
+ applyFilter("Original");status.textContent="↩ All adjustments reset"};
+renderPresetList();
+
+/* ---------- export (adjusted, full-res) ---------- */
+function renderExportCanvas(){
+ const src=srcFull();if(!src||src.width<2)return null;
+ let useSrc=src;
+ const maxTex=offGL?offGL.maxTex:8192;
+ if(Math.max(src.width,src.height)>maxTex){
+  const f=maxTex/Math.max(src.width,src.height);
+  useSrc=document.createElement("canvas");
+  useSrc.width=Math.round(src.width*f);useSrc.height=Math.round(src.height*f);
+  useSrc.getContext("2d").drawImage(src,0,0,useSrc.width,useSrc.height);
+  status.textContent="⚠ Export capped to GPU texture limit "+maxTex+"px on this device";
+ }
+ const out=document.createElement("canvas");
+ renderInto(out,useSrc,S.adj,S.hsl,S.curve,true);
+ return out;
+}
+$s("download").addEventListener("click",async e=>{
+ e.stopImmediatePropagation();e.preventDefault();
+ const out=renderExportCanvas();if(!out)return;
+ const mime=$s("format").value,q=+$s("quality").value/100;
+ const blob=await new Promise(r=>out.toBlob(r,mime,q));
+ if(!blob){status.textContent="⚠ Export failed in this browser";return}
+ const ext=mime==="image/png"?"png":mime==="image/webp"?"webp":"jpg";
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`${sourceName}-studio-${out.width}x${out.height}.${ext}`;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ status.textContent=`⬇ Downloaded edited photo ${out.width}×${out.height} · ${(blob.size/1048576).toFixed(2)} MB`;
+},true);
+$s("copyBtn").addEventListener("click",async e=>{
+ e.stopImmediatePropagation();e.preventDefault();
+ try{const out=renderExportCanvas();
+  await navigator.clipboard.write([new ClipboardItem({"image/png":await new Promise(r=>out.toBlob(r,"image/png"))})]);
+  status.textContent="📋 Copied edited photo "+out.width+"×"+out.height}
+ catch(err){status.textContent="Copy not allowed here — use Download"}
+},true);
+$s("format").addEventListener("change",updateExportDims);
+
+/* ---------- watch for new photo / AI result ---------- */
+setInterval(()=>{
+ const src=(typeof sourceImage!=="undefined")?sourceImage:null;
+ const res=(typeof resultCanvas!=="undefined")?resultCanvas:null;
+ const key=(src?src.width+"x"+src.height:"-")+"|"+(res?res.width+"x"+res.height+"@"+(res._studioTag||""):"-");
+ if(src&&key!==lastSrcKey){
+   const srcChanged=lastSrcKey.split("|")[0]!==(src.width+"x"+src.height);
+   if(srcChanged&&res&&lastSrcKey!==""){resultCanvas=null}
+   lastSrcKey=(src.width+"x"+src.height)+"|"+(resultCanvas?resultCanvas.width+"x"+resultCanvas.height:"-");
+   if(resultCanvas)resultCanvas._studioTag=Date.now();
+   buildProxy();renderPreview();
+   $s("download").disabled=false;$s("copyBtn").disabled=false;
+ }
+},350);
+window.VioletStudio={S,FILTERS,snapshot,restore,applyFilter,renderPreview,exportDims,curveLUT,
+ setAdj(k,v){S.adj[k]=v;refreshSliders();renderPreview()}};
+/* studio works instantly: load sample */
+setTimeout(()=>{if(typeof sourceImage==="undefined"||!sourceImage)$s("sample").click()},500);
+})();
 </script>
 
 <!-- Support buttons -->
