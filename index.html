@@ -1626,39 +1626,35 @@ setTimeout(()=>{if(typeof sourceImage==="undefined"||!sourceImage)$s("sample").c
 })();
 </script>
 
-<!-- Support buttons -->
+<!-- Modern My Sites + support (exact clone of Jakobe Games design) -->
 <style>
-.rida-support{position:fixed;top:14px;right:14px;z-index:9999;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.rida-support a{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;font:700 13px/1 Inter,system-ui,Arial,sans-serif;color:#fff;text-decoration:none;background:linear-gradient(100deg,#7c3aed,#ff5da2);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
-.rida-support a:hover{filter:brightness(1.12)}
-@media(max-width:640px){.rida-support{top:14px;right:8px;gap:6px}.rida-support a{padding:8px 10px;font-size:12px}}
+.rm-sites{position:fixed;top:14px;left:14px;z-index:9999;font-family:Inter,system-ui,Arial,sans-serif}
+.rm-btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:9px 20px 9px 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:linear-gradient(120deg,rgba(255,176,46,.55),rgba(255,79,163,.5) 52%,rgba(139,92,255,.55)),rgba(20,14,40,.72);color:#fff;font:700 15px Inter,system-ui,Arial,sans-serif;cursor:pointer;box-shadow:0 14px 36px rgba(0,0,0,.4),0 0 26px rgba(255,79,163,.35),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);transition:transform .25s,filter .25s;width:auto}
+.rm-btn:hover{transform:translateY(-3px);filter:brightness(1.1)}.rm-btn:active{transform:scale(.97)}
+.rm-orb{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff8ec,#ffd98a 45%,#ff4fa3 100%);font-size:19px;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.9)}
+.rm-chev{transition:transform .25s}.rm-sites.open .rm-chev{transform:rotate(180deg)}
+.rm-panel{position:absolute;top:calc(100% + 12px);left:0;width:min(320px,86vw);padding:14px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:linear-gradient(150deg,rgba(255,176,46,.22),rgba(255,79,163,.2) 50%,rgba(139,92,255,.26)),rgba(18,12,36,.92);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 34px rgba(139,92,255,.3),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:opacity .25s,transform .25s}
+.rm-sites.open .rm-panel{opacity:1;transform:none;pointer-events:auto}
+.rm-panel h3{margin:2px 4px 4px;font:800 17px Inter,system-ui,Arial,sans-serif;background:linear-gradient(92deg,#ffd98a,#ff8fc0 55%,#c4a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rm-panel p{margin:0 4px 12px;font-size:13px;color:#e8dcf5}
+.rm-link{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;margin-top:10px;border:1px solid rgba(255,255,255,.3);border-radius:16px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;transition:transform .2s,background .2s}
+.rm-link:hover{transform:translateY(-2px);background:rgba(255,255,255,.2)}
+.rm-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;font-size:21px;background:linear-gradient(135deg,#ffb02e,#ff4fa3 55%,#8b5cff);box-shadow:0 8px 20px rgba(255,79,163,.4)}
+.rm-link strong{display:block;font-size:15px;line-height:1.2}.rm-link small{display:block;font-size:12px;color:#e8dcf5}.rm-go{margin-left:auto;font-size:18px;color:#ffd98a}
+.rm-support{position:fixed;top:14px;right:14px;z-index:9999;display:flex;gap:8px;font-family:Inter,system-ui,Arial,sans-serif}
+.rm-support a{display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:8px 18px 8px 9px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:linear-gradient(120deg,rgba(255,176,46,.55),rgba(255,79,163,.5) 52%,rgba(139,92,255,.55)),rgba(20,14,40,.72);color:#fff;text-decoration:none;box-shadow:0 14px 36px rgba(0,0,0,.4),0 0 26px rgba(255,79,163,.35),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);transition:transform .25s,filter .25s}
+.rm-support a:hover{transform:translateY(-3px);filter:brightness(1.1)}
+.rm-support .rm-orb{width:36px;height:36px;font-size:18px}
+.rm-support strong{display:block;font-size:14px;line-height:1.15;background:linear-gradient(92deg,#fff6e3,#ffd98a 55%,#ffb0c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rm-support em{display:block;font-style:normal;font-weight:600;font-size:10px;color:#ffe3b8;letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:640px){.rm-sites{left:8px}.rm-support{right:8px;gap:6px}.rm-btn,.rm-support a{min-height:46px;padding:7px 13px 7px 7px;font-size:13px}.rm-orb,.rm-support .rm-orb{width:32px;height:32px;font-size:16px}.rm-support em{display:none}.rm-support strong{font-size:12px}}
+@media(max-width:420px){.rm-support a:last-child strong{display:none}}
 </style>
-<div class="rida-support" aria-label="Support">
-<a href="https://mail.google.com/mail/?view=cm&fs=1&to=raaidpkpkpk%40gmail.com&su=Support%20Open%20Upscaler%20-%20Buy%20me%20a%20coffee&body=Hi%20Raaid%2C%0A%0AI%27d%20love%20to%20support%20Open%20Upscaler." target="_blank" rel="noopener" title="Support Open Upscaler — buy me a coffee">☕ Buy me a coffee</a>
-<a href="https://github.com/raaidpkpkpk-hue" target="_blank" rel="noopener" title="Support on GitHub">🐙 GitHub</a>
-</div>
-
-<!-- My Sites menu -->
-<style>
-.rida-sites{position:fixed;top:14px;left:14px;z-index:9999;font-family:Inter,system-ui,Arial,sans-serif}
-.rida-sites>button{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;font:700 13px/1 Inter,system-ui,Arial,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(100deg,#7c3aed,#ff5da2);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.35);width:auto}
-.rida-sites .rida-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:230px;padding:8px;border-radius:16px;background:rgba(18,12,34,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 44px rgba(0,0,0,.5);backdrop-filter:blur(12px)}
-.rida-sites.open .rida-menu{display:block}
-.rida-sites .rida-menu a{display:block;padding:10px 12px;border-radius:11px;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
-.rida-sites .rida-menu a:hover{background:rgba(255,255,255,.12)}
-.rida-sites .rida-menu small{display:block;color:#cbb8ff;font-weight:500;margin-top:2px}
-@media(max-width:640px){.rida-sites{top:14px;left:8px}.rida-sites>button{padding:8px 10px;font-size:12px}.rida-sites .rida-menu{min-width:205px}}
-</style>
-<div class="rida-sites">
-<button type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement;p.classList.toggle('open');this.setAttribute('aria-expanded',p.classList.contains('open'))">🌐 My Sites ▾</button>
-<div class="rida-menu">
-<a href="https://jakobegames.cc.cd/">🎮 Jakobe Games<small>jakobegames.cc.cd • 2000 free games</small></a>
-<a href="https://theaihorizon.cc.cd/">🤖 The AI Horizon<small>theaihorizon.cc.cd • Everything about AI</small></a>
-<a href="https://aboutgta6.cc.cd/">🌴 About GTA 6<small>aboutgta6.cc.cd • Vice Dossier</small></a>
-<a href="https://openupscaler.cc.cd/">🖼️ Open Upscaler<small>openupscaler.cc.cd • Free AI image upscaler</small></a>
-<a href="https://violetvideo.cc.cd/">🎬 VioletVideo<small>violetvideo.cc.cd • Free AI video upscaler</small></a>
-</div>
-</div>
-<script>document.addEventListener('click',function(e){var s=document.querySelector('.rida-sites');if(s&&!s.contains(e.target))s.classList.remove('open')});</script>
+<div class="rm-sites"><button class="rm-btn" type="button" aria-haspopup="true" aria-expanded="false" onclick="var p=this.parentElement;p.classList.toggle('open');this.setAttribute('aria-expanded',p.classList.contains('open'))"><span class="rm-orb">🌐</span>My Sites<span class="rm-chev">▾</span></button>
+<div class="rm-panel" role="menu" aria-label="My websites"><h3>✨ Explore my websites</h3><p>More worlds I built — tap one and jump in!</p><a class="rm-link" role="menuitem" href="https://jakobegames.cc.cd/"><span class="rm-ic">🎮</span><span><strong>Jakobe Games</strong><small>jakobegames.cc.cd • 2000 free games</small></span><span class="rm-go">→</span></a><a class="rm-link" role="menuitem" href="https://theaihorizon.cc.cd/"><span class="rm-ic">🤖</span><span><strong>The AI Horizon</strong><small>theaihorizon.cc.cd • Everything about AI</small></span><span class="rm-go">→</span></a><a class="rm-link" role="menuitem" href="https://aboutgta6.cc.cd/"><span class="rm-ic">🌴</span><span><strong>About GTA 6</strong><small>aboutgta6.cc.cd • Vice Dossier</small></span><span class="rm-go">→</span></a><a class="rm-link" role="menuitem" href="https://openupscaler.cc.cd/"><span class="rm-ic">🖼️</span><span><strong>Open Upscaler</strong><small>openupscaler.cc.cd • Free AI image upscaler</small></span><span class="rm-go">→</span></a><a class="rm-link" role="menuitem" href="https://violetvideo.cc.cd/"><span class="rm-ic">🎬</span><span><strong>VioletVideo</strong><small>violetvideo.cc.cd • Free AI video upscaler</small></span><span class="rm-go">→</span></a></div></div>
+<div class="rm-support" aria-label="Support">
+<a href="https://mail.google.com/mail/?view=cm&fs=1&to=raaidpkpkpk%40gmail.com&su=Support%20Open%20Upscaler%20-%20Buy%20me%20a%20coffee" target="_blank" rel="noopener" title="Buy me a coffee"><span class="rm-orb">☕</span><span><strong>Buy me a coffee</strong><em>Support my work</em></span></a>
+<a href="https://github.com/raaidpkpkpk-hue" target="_blank" rel="noopener" title="GitHub"><span class="rm-orb">🐙</span><span><strong>GitHub</strong><em>Star my work</em></span></a></div>
+<script>document.addEventListener('click',function(e){var s=document.querySelector('.rm-sites');if(s&&!s.contains(e.target)){s.classList.remove('open');var b=s.querySelector('.rm-btn');if(b)b.setAttribute('aria-expanded','false')}});</script>
 </body>
 </html>
